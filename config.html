@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurações · Souza Workspace</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+
+<script>
+(function(){
+  try{
+    var c = JSON.parse(localStorage.getItem("sw.config.v1") || "{}");
+    var r = document.documentElement;
+    if(c.theme === "light") r.classList.add("light","pre-light");
+    if(c.hc) r.classList.add("hc","pre-hc");
+    if(c.font) r.style.fontSize = c.font + "px";
+    document.addEventListener("DOMContentLoaded", function(){
+      ["light","hc"].forEach(function(k){
+        if(r.classList.contains(k)) document.body.classList.add(k);
+      });
+      r.classList.remove("pre-light","pre-hc");
+    });
+  }catch(e){}
+})();
+</script>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={corePlugins:{preflight:false},theme:{extend:{
+  colors:{
+    ink:'var(--ink)', ink2:'var(--ink-2)', ink3:'var(--ink-3)', ink4:'var(--ink-4)',
+    surf:{1:'var(--surf-1)',2:'var(--surf-2)',3:'var(--surf-3)',4:'var(--surf-4)'},
+    line:{DEFAULT:'var(--line)',2:'var(--line-2)',3:'var(--line-3)'},
+    brand:{900:'var(--brand-900)',800:'var(--brand-800)',700:'var(--brand-700)',
+           600:'var(--brand-600)',500:'var(--brand-500)',400:'var(--brand-400)',
+           300:'var(--brand-300)',200:'var(--brand-200)'}
+  },
+  boxShadow:{e1:'var(--e-1)',e2:'var(--e-2)',e3:'var(--e-3)',e4:'var(--e-4)',
+             ring:'var(--ring)',halo:'var(--halo)'},
+  borderRadius:{xs:'var(--r-xs)',sm:'var(--r-sm)',md:'var(--r-md)',
+                lg:'var(--r-lg)',xl:'var(--r-xl)',pill:'var(--r-pill)'},
+  fontFamily:{sans:'var(--sans)',mono:'var(--mono)'}
+}}};
+</script>
+
+<style>
+/* ══ APENAS ESTRUTURA · cores e tokens vêm do style.css ══ */
+
+/* ---- shell de duas faixas: config + amostra ---- */
+.cfg-shell{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--gap,18px);
+  align-items:start;
+}
+@media (min-width:1180px){
+  .cfg-shell{grid-template-columns:minmax(0,1fr) 360px}
+}
+@media (min-width:1700px){
+  .cfg-shell{grid-template-columns:minmax(0,1fr) 420px}
+}
+
+/* ---- grade fluida dos cards ---- */
+.cfg-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+  gap:var(--gap,18px);
+  align-items:start;
+}
+.cfg-grid > .span-all{grid-column:1/-1}
+
+/* ---- aside pegajoso ---- */
+.cfg-aside{display:grid;gap:var(--gap,18px);position:static}
+@media (min-width:1180px){
+  .cfg-aside{position:sticky;top:var(--sp-5,16px)}
+}
+
+/* ---- numeração das seções ---- */
+.cfg-legend{display:flex;align-items:center;gap:var(--sp-2,8px);min-width:0}
+.cfg-step{
+  display:inline-grid;place-items:center;width:20px;height:20px;flex:0 0 20px;
+  border-radius:var(--r-xs);font-family:var(--mono);font-size:9.5px;font-weight:800;
+  color:#fff;background:var(--g-brand);box-shadow:var(--e-1)
+}
+body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
+
+/* ---- pares de campos dentro do card ---- */
+.cfg-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--sp-4,14px)}
+.cfg-opts{display:grid;gap:var(--sp-3,10px)}
+
+/* ---- amostra tipográfica ---- */
+.cfg-sample{font-family:var(--mono);line-height:1.65;margin:0}
+.cfg-sample-lg{font-size:1.35em;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.cfg-metrics{display:grid;gap:var(--sp-2,8px)}
+.cfg-metrics .row-mini{display:flex;justify-content:space-between;gap:var(--sp-3,10px)}
+
+/* ---- barra de ações fixa ---- */
+.cfg-bar{
+  position:sticky;bottom:0;z-index:5;
+  display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3,10px);
+  margin-top:var(--gap,18px)
+}
+.cfg-bar .grow{flex:1 1 auto;min-width:0}
+</style>
+</head>
+<body class="antialiased">
+
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+
+<nav class="nav" id="nav" aria-label="Navegação principal">
+  <div class="brand" data-aos="reveal-right">
+    <div class="brand-mark" aria-hidden="true">SW</div>
+    <h1>Souza Workspace</h1>
+    <span>Ambiente técnico · v3.1</span>
+  </div>
+
+  <div class="nav-group" data-aos="fade-right" data-aos-delay="60">
+    <div class="nav-group-label">Principal</div>
+    <ul>
+      <li><a href="inicio.html"><span class="ico" aria-hidden="true">◆</span><span>Página inicial</span></a></li>
+      <li><a href="simbologias.html"><span class="ico" aria-hidden="true">Σ</span><span>Simbologias</span></a></li>
+    </ul>
+  </div>
+
+  <div class="nav-group" data-aos="fade-right" data-aos-delay="120">
+    <div class="nav-group-label">Ferramentas</div>
+    <ul>
+      <li><a href="extrator.html"><span class="ico" aria-hidden="true">▣</span><span>Extrator de imagens</span></a></li>
+      <li><a href="prompts.html"><span class="ico" aria-hidden="true">❯</span><span>Prompt's</span></a></li>
+    </ul>
+  </div>
+
+  <div class="nav-group" data-aos="fade-right" data-aos-delay="180">
+    <div class="nav-group-label">Sistema</div>
+    <ul>
+      <li><a href="bugs.html"><span class="ico" aria-hidden="true">⚑</span><span>Relatório de BUG</span></a></li>
+      <li><a href="config.html" class="active" aria-current="page"><span class="ico" aria-hidden="true">⚙</span><span>Configurações</span></a></li>
+    </ul>
+  </div>
+
+  <div class="nav-foot" data-aos="fade-up" data-aos-delay="240">
+    <div class="row-mini"><span>Processamento</span><span>100% local</span></div>
+    <div class="row-mini"><span>Tema</span><span id="footTheme">—</span></div>
+  </div>
+</nav>
+
+<main id="main">
+
+  <header class="page-head edge spot" data-aos="reveal-up">
+    <div>
+      <h2 data-aos="text-up" data-aos-delay="100">Configurações</h2>
+      <p class="readable">
+        Preferências de exibição deste navegador. Cada ajuste vale no ato e é gravado
+        automaticamente em <b>localStorage</b> — nada trafega para servidores externos.
+      </p>
+    </div>
+    <div class="head-side">
+      <span class="status" id="hTheme">—</span>
+      <span class="status" id="hFont">—</span>
+      <span class="status" id="hDens">—</span>
+    </div>
+  </header>
+
+  <div class="cfg-shell">
+
+    <!-- ══════════ COLUNA DE AJUSTES ══════════ -->
+    <div>
+      <div class="cfg-grid">
+
+        <!-- 1 · TEMA -->
+        <section class="card flush edge spot" data-aos="reveal-up" data-aos-delay="60">
+          <div class="card-head">
+            <h3><span class="cfg-legend"><span class="cfg-step">1</span> Tema e contraste</span></h3>
+            <span class="status" id="fTemaBadge">—</span>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <span class="f-label">Modo de exibição</span>
+              <div class="seg" role="group" aria-label="Tema da interface">
+                <button type="button" data-theme="dark"  aria-pressed="true">Escuro</button>
+                <button type="button" data-theme="light" aria-pressed="false">Claro</button>
+                <button type="button" data-theme="hc"    aria-pressed="false">Contraste</button>
+              </div>
+              <span class="f-help">Aplicado no clique, sem recarregar a página.</span>
+            </div>
+
+            <div class="cfg-opts">
+              <label class="opt">
+                <input type="checkbox" id="cfgFollowOS">
+                <span class="ck"></span>
+                <span class="info"><strong>Seguir o sistema</strong>
+                  <span>usa a preferência de cor do dispositivo</span></span>
+              </label>
+              <label class="opt">
+                <input type="checkbox" id="cfgUnderline">
+                <span class="ck"></span>
+                <span class="info"><strong>Sublinhar links</strong>
+                  <span>reforça a leitura em textos longos</span></span>
+              </label>
+            </div>
+
+            <span class="hint">O modo <b>Contraste</b> força <b>body.hc</b>: remove sombras, halos e gradientes.</span>
+          </div>
+        </section>
+
+        <!-- 2 · TIPOGRAFIA -->
+        <section class="card flush edge spot" data-aos="reveal-up" data-aos-delay="100">
+          <div class="card-head">
+            <h3><span class="cfg-legend"><span class="cfg-step">2</span> Tipografia</span></h3>
+            <span class="status" id="fFonteBadge">—</span>
+          </div>
+          <div class="card-body">
+            <div class="cfg-pair">
+              <div class="field">
+                <label for="cfgFont">Tamanho da fonte base</label>
+                <div class="input-group">
+                  <input type="number" id="cfgFont" min="12" max="20" step="0.5" value="13.5"
+                         aria-describedby="errFont">
+                  <select id="cfgFontUnit" disabled><option>px</option></select>
+                </div>
+                <span class="f-help">Intervalo 12–20 px · padrão 13,5 px.</span>
+                <span class="f-err" id="errFont" hidden>Fora do intervalo permitido (12–20).</span>
+              </div>
+              <div class="field">
+                <span class="f-label">Ajuste rápido</span>
+                <div class="cluster">
+                  <button class="mini"     type="button" data-font="-0.5" aria-label="Diminuir fonte">A −</button>
+                  <button class="mini pri" type="button" data-font="reset">Padrão</button>
+                  <button class="mini"     type="button" data-font="0.5"  aria-label="Aumentar fonte">A +</button>
+                </div>
+                <span class="f-help">Passo de 0,5 px por clique.</span>
+              </div>
+            </div>
+            <span class="hint">Altera <b>font-size</b> da raiz — toda a escala <b>rem</b> acompanha.</span>
+          </div>
+        </section>
+
+        <!-- 3 · DENSIDADE -->
+        <section class="card flush edge spot" data-aos="reveal-up" data-aos-delay="140">
+          <div class="card-head">
+            <h3><span class="cfg-legend"><span class="cfg-step">3</span> Densidade</span></h3>
+            <span class="status" id="fDensBadge">—</span>
+          </div>
+          <div class="card-body">
+            <div class="cfg-opts">
+              <label class="opt">
+                <input type="radio" name="dens" value="confortavel" checked>
+                <span class="rd"></span>
+                <span class="info"><strong>Confortável</strong>
+                  <span>espaçamento padrão · leitura longa</span></span>
+              </label>
+              <label class="opt">
+                <input type="radio" name="dens" value="compacta">
+                <span class="rd"></span>
+                <span class="info"><strong>Compacta</strong>
+                  <span>mais conteúdo visível por tela</span></span>
+              </label>
+            </div>
+            <span class="hint">Reescreve <b>--gap</b> e a escala <b>--sp-4/5/6</b>.</span>
+          </div>
+        </section>
+
+        <!-- 4 · COMPORTAMENTO -->
+        <section class="card flush edge spot" data-aos="reveal-up" data-aos-delay="180">
+          <div class="card-head">
+            <h3><span class="cfg-legend"><span class="cfg-step">4</span> Interação e sincronia</span></h3>
+            <span class="status">este navegador</span>
+          </div>
+          <div class="card-body">
+            <div class="cfg-opts">
+              <label class="opt">
+                <input type="checkbox" id="cfgToast" checked>
+                <span class="ck"></span>
+                <span class="info"><strong>Avisos rápidos</strong>
+                  <span>toasts de confirmação após cada ajuste</span></span>
+              </label>
+              <label class="opt">
+                <input type="checkbox" id="cfgConfirm" checked>
+                <span class="ck"></span>
+                <span class="info"><strong>Confirmar ações críticas</strong>
+                  <span>pede aval antes de restaurar padrões</span></span>
+              </label>
+              <label class="opt">
+                <input type="checkbox" id="cfgSync" checked>
+                <span class="ck"></span>
+                <span class="info"><strong>Sincronizar abas</strong>
+                  <span>replica os ajustes em tempo real</span></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- AÇÕES · sempre visíveis -->
+      <div class="card flush edge cfg-bar" data-aos="fade-up" data-aos-delay="220">
+        <div class="card-body cfg-bar" style="width:100%">
+          <span class="hint grow">Gravação <b>automática</b> · último salvamento <b id="barWhen">—</b></span>
+          <button class="btn subtle" type="button" id="btnUndo">Descartar mudanças</button>
+          <button class="btn danger" type="button" id="btnReset">Restaurar padrões</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ AMOSTRA AO VIVO ══════════ -->
+    <aside class="cfg-aside" aria-label="Amostra das preferências">
+      <section class="card flush edge spot" data-aos="reveal-left" data-aos-delay="120">
+        <div class="card-head">
+          <h3>Amostra ao vivo</h3>
+          <span class="status">preview</span>
+        </div>
+        <div class="card-body">
+          <p class="cfg-sample cfg-sample-lg" id="cfgSampleTitle">Extração de simbologias</p>
+          <p class="cfg-sample readable" id="cfgSample">
+            Σ 0123456789 — corpo de texto renderizado com a fonte base atual.
+            Ajuste o tamanho ao lado e veja o reflexo imediato aqui.
+          </p>
+          <div class="cluster">
+            <span class="status">Σ ∴ ⌀ ±</span>
+            <a href="#main">link de exemplo</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="card flush edge spot" data-aos="reveal-left" data-aos-delay="180">
+        <div class="card-head"><h3>Estado</h3></div>
+        <div class="card-body cfg-metrics">
+          <div class="row-mini"><span>Tema</span><b id="mTheme">—</b></div>
+          <div class="row-mini"><span>Fonte base</span><b id="mFont">—</b></div>
+          <div class="row-mini"><span>Densidade</span><b id="mDens">—</b></div>
+          <div class="row-mini"><span>Sincronia</span><b id="mSync">—</b></div>
+          <span class="hint">Somente leitura · derivado das opções ativas.</span>
+        </div>
+      </section>
+    </aside>
+
+  </div>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "sw.config.v1";
+  var FIXED = { anim:true, grid:true, spot:true };
+
+  var DEFAULTS = {
+    theme:"dark", hc:false, followOS:false, underline:false,
+    dens:"confortavel", font:13.5,
+    anim:true, grid:true, spot:true,
+    confirm:true, autosave:true, syncTabs:true, toastOn:true,
+    when:null
+  };
+  var TRACK = ["sw.config.v1","sw_theme","sw_hc"];
+
+  var mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var el  = function(id){ return document.getElementById(id); };
+  var on  = function(id, ev, fn){ var n = el(id); if(n) n.addEventListener(ev, fn); };
+  var txt = function(id, v){ var n = el(id); if(n) n.textContent = v; };
+
+  var cfg = load(), snapshot = JSON.stringify(cfg);
+
+  function load(){
+    var c;
+    try{
+      var raw = localStorage.getItem(KEY);
+      c = raw ? Object.assign({}, DEFAULTS, JSON.parse(raw)) : Object.assign({}, DEFAULTS);
+    }catch(e){ c = Object.assign({}, DEFAULTS); }
+    return Object.assign(c, FIXED);
+  }
+  function persist(){
+    Object.assign(cfg, FIXED);
+    cfg.when = new Date().toISOString();
+    try{
+      localStorage.setItem(KEY, JSON.stringify(cfg));
+      localStorage.setItem("sw_theme", effectiveTheme() === "light" ? "light" : "dark");
+      localStorage.setItem("sw_hc", cfg.hc ? "1" : "0");
+    }catch(e){}
+    snapshot = JSON.stringify(cfg);
+    stampWhen();
+  }
+  function stampWhen(){
+    if(!cfg.when){ txt("barWhen","—"); return; }
+    try{ txt("barWhen", new Date(cfg.when).toLocaleString("pt-BR")); }
+    catch(e){ txt("barWhen","—"); }
+  }
+
+  function initAOS(){
+    if(typeof AOS === "undefined") return;
+    AOS.init({duration:700, easing:"ease-out-cubic", offset:60, delay:0, once:true, mirror:false,
+      disable:function(){ return reduce; }});
+  }
+  function refreshAOS(){ if(typeof AOS !== "undefined") AOS.refreshHard(); }
+
+  document.addEventListener("pointermove", function(e){
+    if(reduce) return;
+    var n = e.target.closest(".spot"); if(!n) return;
+    var r = n.getBoundingClientRect();
+    n.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    n.style.setProperty("--my", (e.clientY - r.top) + "px");
+  }, {passive:true});
+
+  function effectiveTheme(){
+    if(cfg.followOS) return mqDark.matches ? "dark" : "light";
+    return cfg.theme;
+  }
+
+  function apply(){
+    var b = document.body, r = document.documentElement;
+    var light = effectiveTheme() === "light";
+
+    b.classList.toggle("light", light);
+    b.classList.toggle("hc", !!cfg.hc);
+    r.classList.toggle("light", light);
+    r.classList.toggle("hc", !!cfg.hc);
+    r.style.colorScheme = (light && !cfg.hc) ? "light" : "dark";
+    b.classList.toggle("ul-links", !!cfg.underline);
+
+    r.style.fontSize = cfg.font + "px";
+
+    if(cfg.dens === "compacta"){
+      b.style.setProperty("--gap","10px");
+      b.style.setProperty("--sp-4","12px");
+      b.style.setProperty("--sp-5","14px");
+      b.style.setProperty("--sp-6","18px");
+    }else{
+      ["--gap","--sp-4","--sp-5","--sp-6"].forEach(function(k){ b.style.removeProperty(k); });
+    }
+
+    var label = cfg.hc ? "Alto contraste" : (light ? "Claro" : "Escuro");
+    if(cfg.followOS && !cfg.hc) label += " · auto";
+    var dens = cfg.dens === "compacta" ? "Compacta" : "Confortável";
+
+    txt("footTheme", label);
+    txt("fTemaBadge", label);
+    txt("fFonteBadge", cfg.font + " px");
+    txt("fDensBadge", dens);
+    txt("hTheme", "tema · " + label);
+    txt("hFont",  "fonte · " + cfg.font + " px");
+    txt("hDens",  "densidade · " + dens);
+    txt("mTheme", label);
+    txt("mFont",  cfg.font + " px");
+    txt("mDens",  dens);
+    txt("mSync",  cfg.syncTabs ? "ativa" : "desligada");
+
+    document.querySelectorAll(".seg [data-theme]").forEach(function(btn){
+      var v = btn.dataset.theme;
+      var active = cfg.hc ? v === "hc" : (v === effectiveTheme());
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.classList.toggle("on", active);
+      btn.disabled = (cfg.followOS && v !== "hc");
+    });
+  }
+
+  function fill(){
+    el("cfgFont").value = cfg.font;
+    el("cfgFollowOS").checked  = !!cfg.followOS;
+    el("cfgUnderline").checked = !!cfg.underline;
+    el("cfgToast").checked     = !!cfg.toastOn;
+    el("cfgConfirm").checked   = !!cfg.confirm;
+    el("cfgSync").checked      = !!cfg.syncTabs;
+    var rd = document.querySelector('input[name="dens"][value="' + cfg.dens + '"]');
+    if(rd) rd.checked = true;
+    stampWhen();
+  }
+  function validaFonte(){
+    var f = parseFloat(el("cfgFont").value);
+    var bad = isNaN(f) || f < 12 || f > 20;
+    el("errFont").hidden = !bad;
+    return bad ? null : f;
+  }
+
+  var tid;
+  function toast(msg, kind){
+    if(!cfg.toastOn) return;
+    var t = el("toast"); if(!t) return;
+    t.textContent = msg;
+    t.className = "show" + (kind ? " " + kind : "");
+    clearTimeout(tid);
+    tid = setTimeout(function(){ t.className = ""; }, 2800);
+  }
+
+  document.querySelectorAll(".seg [data-theme]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var v = btn.dataset.theme;
+      if(v === "hc"){ cfg.hc = !cfg.hc; }
+      else { cfg.hc = false; cfg.theme = v; }
+      apply(); persist();
+      toast("Tema: " + (cfg.hc ? "alto contraste"
+            : effectiveTheme() === "light" ? "claro" : "escuro"));
+    });
+  });
+
+  on("cfgFollowOS","change",function(e){
+    cfg.followOS = e.target.checked;
+    if(cfg.followOS) cfg.theme = mqDark.matches ? "dark" : "light";
+    apply(); persist();
+    toast(cfg.followOS ? "Seguindo o tema do sistema." : "Tema fixado manualmente.");
+  });
+  if(mqDark.addEventListener) mqDark.addEventListener("change", function(){
+    if(cfg.followOS){ cfg.theme = mqDark.matches ? "dark" : "light"; apply(); persist(); }
+  });
+
+  on("cfgUnderline","change",function(e){
+    cfg.underline = e.target.checked; apply(); persist();
+  });
+
+  document.querySelectorAll("[data-font]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var v = b.dataset.font;
+      cfg.font = (v === "reset") ? 13.5
+               : Math.min(20, Math.max(12, cfg.font + parseFloat(v)));
+      el("cfgFont").value = cfg.font;
+      el("errFont").hidden = true;
+      apply(); persist();
+    });
+  });
+  on("cfgFont","input",function(){
+    var f = validaFonte(); if(f === null) return;
+    cfg.font = f; apply(); persist();
+  });
+
+  document.querySelectorAll('input[name="dens"]').forEach(function(r){
+    r.addEventListener("change", function(){
+      cfg.dens = r.value; apply(); persist(); refreshAOS();
+      toast("Densidade: " + (cfg.dens === "compacta" ? "compacta" : "confortável"));
+    });
+  });
+
+  on("cfgToast","change",function(e){
+    cfg.toastOn = e.target.checked; persist();
+    if(cfg.toastOn) toast("Avisos ativados.");
+  });
+  on("cfgConfirm","change",function(e){ cfg.confirm = e.target.checked; persist(); });
+  on("cfgSync","change",function(e){ cfg.syncTabs = e.target.checked; apply(); persist(); });
+
+  on("btnUndo","click",function(){
+    cfg = Object.assign({}, DEFAULTS, JSON.parse(snapshot), FIXED);
+    fill(); apply(); refreshAOS();
+    toast("Mudanças descartadas.");
+  });
+
+  on("btnReset","click",function(){
+    if(cfg.confirm && !window.confirm("Restaurar todas as preferências padrão deste navegador?")) return;
+    cfg = Object.assign({}, DEFAULTS, FIXED);
+    fill(); apply(); persist(); refreshAOS();
+    toast("Padrões restaurados.", "ok");
+  });
+
+  window.addEventListener("storage", function(e){
+    if(!cfg.syncTabs) return;
+    if(TRACK.indexOf(e.key) === -1) return;
+    cfg = load(); fill(); apply(); refreshAOS();
+  });
+
+  on("navToggle","click",function(){
+    var open = el("nav").classList.toggle("open");
+    el("navToggle").setAttribute("aria-expanded", open ? "true" : "false");
+    el("navToggle").textContent = open ? "✕" : "☰";
+  });
+
+  window.addEventListener("resize", function(){ refreshAOS(); });
+
+  fill(); apply(); initAOS();
+})();
+</script>
+</body>
+</html>
