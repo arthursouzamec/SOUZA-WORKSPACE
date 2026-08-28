@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Souza Workspace</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── shell ── */
+html,body{height:100%;overflow:hidden}
+#shellFrame{
+  position:fixed;inset:0 0 0 var(--nav-w);
+  width:calc(100% - var(--nav-w));height:100%;
+  border:0;display:block;background:transparent;
+}
+#shellLoad{
+  position:fixed;top:0;left:var(--nav-w);right:0;height:2px;z-index:9995;
+  background:linear-gradient(90deg,var(--brand-600,#1e5285),var(--brand-300,#84c3f2));
+  transform:scaleX(0);transform-origin:0 50%;opacity:0;
+  transition:transform var(--t-slow,420ms),opacity var(--t-base,220ms);
+}
+#shellLoad.on{transform:scaleX(1);opacity:1}
+
+@media(max-width:860px){
+  #shellFrame,#shellLoad{left:0;width:100%}
+  #shellFrame{inset:0}
+}
+</style>
+</head>
+<body>
+
+<button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+
+<!-- ══════════════════ NAVBAR PERSISTENTE ══════════════════ -->
+<aside class="nav" id="nav">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">SW</div>
+    <h1>SOUZA WORKSPACE</h1>
+    <span>Ambiente técnico · v1.0</span>
+  </div>
+
+  <div class="nav-group">
+    <p class="nav-group-label">Principal</p>
+    <ul>
+      <li><a href="inicio.html" data-guia><span class="ico" aria-hidden="true">◆</span> Página inicial</a></li>
+      <li><a href="simbologias.html" data-guia><span class="ico" aria-hidden="true">Σ</span> Simbologias</a></li>
+    </ul>
+  </div>
+
+  <div class="nav-group">
+    <p class="nav-group-label">Ferramentas</p>
+    <ul>
+      <li><a href="extrator.html" data-guia><span class="ico" aria-hidden="true">▣</span> Extrator de imagens</a></li>
+      <li><a href="prompts.html" data-guia><span class="ico" aria-hidden="true">❯</span> Prompt's</a></li>
+    </ul>
+  </div>
+
+  <div class="nav-group">
+    <p class="nav-group-label">Sistema</p>
+    <ul>
+      <li><a href="config.html" data-guia><span class="ico" aria-hidden="true">⚙</span> Configurações</a></li>
+      <li><a href="bugs.html" data-guia><span class="ico" aria-hidden="true">⚑</span> Relatório de BUG</a></li>
+    </ul>
+  </div>
+
+  <div class="nav-foot">
+    <div class="row-mini"><span>Modo</span><span id="navTheme">Escuro</span></div>
+    <div class="row-mini"><span>Dados</span><span>100% local</span></div>
+  </div>
+</aside>
+
+<div id="shellLoad" aria-hidden="true"></div>
+<iframe id="shellFrame" name="shellFrame" title="Conteúdo da guia" src="about:blank"></iframe>
+
+<script>
+/* ═════════ 0 · REDE DE SEGURANÇA GLOBAL ═════════ */
+window.addEventListener('error',function(e){
+  console.warn('[shell] erro capturado:',e.message);
+});
+
+(function(){
+'use strict';
+
+var frame = document.getElementById('shellFrame'),
+    bar   = document.getElementById('shellLoad'),
+    HOME  = 'inicio.html',
+    GUIAS = ['inicio.html','simbologias.html','extrator.html',
+             'prompts.html','config.html','bugs.html'];
+
+/* ═════════ 1 · NAVBAR ═════════ */
+var swNav=(function(){
+  var btn=document.getElementById('navToggle'), nav=document.getElementById('nav');
+  function close(){
+    if(!nav||!btn)return;
+    nav.classList.remove('open');
+    btn.setAttribute('aria-expanded','false');
+    btn.textContent='☰';
+  }
+  if(btn&&nav){
+    btn.addEventListener('click',function(){
+      var open=nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded',String(open));
+      btn.textContent=open?'✕':'☰';
+    });
+    document.addEventListener('click',function(e){
+      if(window.innerWidth>860)return;
+      if(!nav.contains(e.target)&&e.target!==btn&&nav.classList.contains('open'))close();
+    });
+  }
+  return {close:close};
+})();
+
+/* ═════════ 2 · TEMA PERSISTIDO ═════════ */
+function swSaveTheme(){
+  try{
+    localStorage.setItem('sw_theme',document.body.classList.contains('light')?'light':'dark');
+    localStorage.setItem('sw_hc',document.body.classList.contains('hc')?'1':'0');
+  }catch(e){}
+}
+function swSyncLabel(){
+  var el=document.getElementById('navTheme'); if(!el)return;
+  var hc=document.body.classList.contains('hc'),
+      light=document.body.classList.contains('light');
+  el.textContent=hc?'Alto contraste':(light?'Claro':'Escuro');
+}
+function swPaintFrame(){
+  try{
+    var d=frame.contentDocument; if(!d||!d.body)return;
+    d.body.classList.toggle('light',document.body.classList.contains('light'));
+    d.body.classList.toggle('hc',document.body.classList.contains('hc'));
+  }catch(e){}
+}
+try{
+  if(localStorage.getItem('sw_theme')==='light')document.body.classList.add('light');
+  if(localStorage.getItem('sw_hc')==='1')document.body.classList.add('hc');
+}catch(e){}
+swSyncLabel();
+
+function swLight(on){ document.body.classList.toggle('light',on); swSaveTheme(); swSyncLabel(); swPaintFrame(); }
+function swHc(on){ document.body.classList.toggle('hc',on); swSaveTheme(); swSyncLabel(); swPaintFrame(); }
+
+/* ═════════ 3 · ROTEADOR DO SHELL ═════════ */
+function markActive(file){
+  var links=document.querySelectorAll('.nav a[data-guia]');
+  for(var i=0;i<links.length;i++){
+    var on=links[i].getAttribute('href')===file;
+    links[i].classList.toggle('active',on);
+    if(on)links[i].setAttribute('aria-current','page');
+    else links[i].removeAttribute('aria-current');
+  }
+}
+
+function go(file,push){
+  if(GUIAS.indexOf(file)<0)file=HOME;
+  if(bar)bar.classList.add('on');
+  frame.src=file;
+  markActive(file);
+  document.title=file.replace('.html','')+' · Souza Workspace';
+  if(push!==false && location.hash.slice(1)!==file) location.hash=file;
+  if(window.innerWidth<=860) swNav.close();
+}
+
+frame.addEventListener('load',function(){
+  if(bar)bar.classList.remove('on');
+  swPaintFrame();
+  try{
+    var d=frame.contentDocument; if(!d)return;
+    var as=d.querySelectorAll('a[href]');
+    for(var i=0;i<as.length;i++){
+      var h=as[i].getAttribute('href')||'';
+      if(GUIAS.indexOf(h)>=0){
+        as[i].addEventListener('click',function(ev){
+          ev.preventDefault(); go(this.getAttribute('href'));
+        });
+      }
+    }
+    var innerNav=d.getElementById('nav'),
+        innerTgl=d.getElementById('navToggle');
+    if(innerNav)innerNav.style.display='none';
+    if(innerTgl)innerTgl.style.display='none';
+    var m=d.querySelector('main');
+    if(m)m.style.paddingLeft='var(--gut)';
+    d.addEventListener('keydown',relayKeys);
+  }catch(e){ /* cross-origin ou doc indisponível */ }
+});
+
+window.addEventListener('hashchange',function(){
+  go(location.hash.slice(1)||HOME,false);
+});
+
+/* ═════════ 4 · ATALHOS (pai e iframe) ═════════ */
+var ROUTES={'1':'inicio.html','2':'simbologias.html','3':'extrator.html',
+            '4':'prompts.html','5':'config.html','6':'bugs.html'};
+
+function typing(t){
+  return t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
+}
+
+function relayKeys(e){
+  if(e.ctrlKey||e.metaKey)return;
+  if(typing(e.target))return;
+
+  if(e.altKey){
+    if(ROUTES[e.key]){ e.preventDefault(); go(ROUTES[e.key]); }
+    return;
+  }
+
+  var k=e.key, kl=(k||'').toLowerCase();
+  if(k==='Escape'){ swNav.close(); return; }
+  if(kl==='t'){ e.preventDefault(); swLight(!document.body.classList.contains('light')); return; }
+  if(kl==='h'){ e.preventDefault(); swHc(!document.body.classList.contains('hc')); return; }
+  if(kl==='d'){ e.preventDefault(); swLight(false); return; }
+  if(kl==='l'){ e.preventDefault(); swLight(true);  return; }
+  if(kl==='r'){ e.preventDefault(); swLight(false); swHc(false); return; }
+  if(ROUTES[k]){ e.preventDefault(); go(ROUTES[k]); }
+}
+document.addEventListener('keydown',relayKeys);
+
+/* ═════════ 5 · BOOT ═════════ */
+document.querySelectorAll('.nav a[data-guia]').forEach(function(a){
+  a.addEventListener('click',function(e){ e.preventDefault(); go(a.getAttribute('href')); });
+});
+go(location.hash.slice(1)||HOME,false);
+
+window.SW={go:go,light:swLight,hc:swHc};
+})();
+</script>
+
+</body>
+</html>
