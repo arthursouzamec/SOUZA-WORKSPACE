@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Souza Workspace</title>
 
-<!-- ANTI-FLASH · pinta a raiz antes do CSS · lê chave nova, cai para a antiga -->
+<!-- ANTI-FLASH · pinta a raiz antes do CSS -->
 <script>
 (function(){try{
   var r=document.documentElement,c={};
@@ -28,25 +28,20 @@
 <link rel="stylesheet" href="style.css">
 <style>
 /* ══════════════════════════════════════════════════════════════════════════
-   index.html · SHELL · v5.2
-   v5.2 · o chrome duplicado da guia passa a ser REMOVIDO do DOM, não oculto
-          (.nav{display:flex} vencia [hidden]{display:none} → navbar dupla)
+   index.html · SHELL · v5.3
+   v5.3 · chrome da guia removido do DOM + MutationObserver permanente
+          + folha "kill-chrome" injetada na guia + tema reafirmado
    ══════════════════════════════════════════════════════════════════════════ */
 html,body{height:100%}
 body{overflow:hidden}
-
-/* garante que [hidden] realmente esconda, mesmo em componentes com display */
 [hidden]{display:none!important}
-
 html.dens-compact{--gap:10px;--sp-4:12px;--sp-5:14px;--sp-6:18px}
 
 #shellFrame{
   position:fixed;inset:0 0 0 var(--nav-w);
   width:calc(100% - var(--nav-w));height:100%;
-  border:0;display:block;background:var(--bg);
-  color-scheme:inherit;
+  border:0;display:block;background:var(--bg);color-scheme:inherit;
 }
-
 #shellLoad{
   position:fixed;top:0;left:var(--nav-w);right:0;height:2px;z-index:9995;
   background:linear-gradient(90deg,var(--brand-600,#1257A6),var(--brand-300,#63B4EF));
@@ -71,14 +66,12 @@ html.hc #shellLoad{background:#ff0}
   padding:var(--sp-3);border:1px solid var(--line-2);border-radius:var(--r-sm);
   background:var(--surf-2);max-width:70ch;white-space:pre-wrap
 }
-
 .kbd-hint{
   position:fixed;bottom:14px;right:16px;z-index:9994;
   font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;
   color:var(--ink-4);pointer-events:none;opacity:.55
 }
 @media(max-width:1100px){.kbd-hint{display:none}}
-
 @media(max-width:860px){
   #shellFrame,#shellLoad,#shellErr{left:0;width:100%}
   #shellFrame{inset:0}
@@ -170,7 +163,7 @@ var GUIAS={
   'config.html':'Configurações'
 };
 var ORDEM=Object.keys(GUIAS);
-var atual=null,barTimer=null,loadTimer=null,carregou=false;
+var atual=null,barTimer=null,loadTimer=null,carregou=false,mo=null;
 
 function log(){if(window.console)console.warn.apply(console,['[shell]'].concat([].slice.call(arguments)));}
 
@@ -196,9 +189,7 @@ var swNav=(function(){
   return {close:function(){set(false);},isOpen:function(){return nav&&nav.classList.contains('open');}};
 })();
 
-/* ═══════════════ 2 · PREFERÊNCIAS
-   O shell NUNCA grava. Fonte de verdade: sw.config.v1 (config.html).
-   ═══════════════ */
+/* ═══════════════ 2 · PREFERÊNCIAS · o shell NUNCA grava ═══════════════ */
 var mqDark=window.matchMedia('(prefers-color-scheme: dark)');
 
 function readCfg(){
@@ -219,27 +210,67 @@ function resolve(c){
           font:parseFloat(c.font)||13.5};
 }
 
-/* ═══ 2b · v5.2 · CHROME DA GUIA SAI DO DOM ═══
-   Antes: n.hidden=true. Mas style.css define .nav{display:flex}, que vence
-   o [hidden]{display:none} da folha do navegador → a navbar da guia
-   continuava pintada e apareciam DUAS barras (visível ao repintar o tema).
-   Agora os nós são removidos: não há repaint que os traga de volta.        */
+/* ═══ 2b · v5.3 · FOLHA "KILL-CHROME" INJETADA NA GUIA ═══
+   Blindagem CSS: mesmo que algo reapareça antes do observer agir,
+   nada de navegação da guia pode ser pintado. */
+var KILL_CSS=
+  'html.embed .nav,html.embed .nav-toggle,html.embed .nav-scrim,html.embed .skip,'+
+  'html.embed aside.nav,html.embed nav.nav,html.embed #nav,html.embed #navToggle,'+
+  'html.embed #navScrim{display:none!important;visibility:hidden!important;'+
+  'width:0!important;height:0!important;position:absolute!important;left:-9999px!important}'+
+  'html.embed main{padding-left:var(--gut)!important;margin-left:0!important;max-width:none!important}';
+
+function injectKill(d){
+  try{
+    if(!d||d.getElementById('sw-kill-chrome'))return;
+    var s=d.createElement('style');
+    s.id='sw-kill-chrome';
+    s.textContent=KILL_CSS;
+    (d.head||d.documentElement).appendChild(s);
+  }catch(e){}
+}
+
+/* ═══ 2c · REMOÇÃO DO CHROME · idempotente e por seletor amplo ═══ */
+var SEL_CHROME='#nav,#navToggle,#navScrim,aside.nav,nav.nav,.nav-toggle,.nav-scrim,.skip';
+
 function stripGuiaChrome(d){
-  if(!d)return;
+  if(!d||!d.documentElement)return;
   try{
     d.documentElement.classList.add('embed');
-    ['nav','navToggle','navScrim'].forEach(function(id){
-      var n=d.getElementById(id);
+    injectKill(d);
+    var nos=d.querySelectorAll(SEL_CHROME);
+    for(var i=0;i<nos.length;i++){
+      var n=nos[i];
       if(n&&n.parentNode)n.parentNode.removeChild(n);
-    });
-    var sk=d.querySelector('.skip');
-    if(sk&&sk.parentNode)sk.parentNode.removeChild(sk);
+    }
     var m=d.querySelector('main');
     if(m){m.style.paddingLeft='var(--gut)';m.style.marginLeft='0';m.style.maxWidth='none';}
   }catch(e){log('stripGuiaChrome:',e.message);}
 }
 
-/* aplica em QUALQUER documento (shell ou iframe) */
+/* ═══ 2d · OBSERVER PERMANENTE · pega reinserções tardias ═══ */
+function watchGuia(d){
+  try{
+    if(mo){mo.disconnect();mo=null;}
+    if(!d||!d.documentElement||!window.MutationObserver)return;
+    mo=new MutationObserver(function(muts){
+      var sujo=false;
+      for(var i=0;i<muts.length&&!sujo;i++){
+        var add=muts[i].addedNodes;
+        for(var j=0;j<add.length;j++){
+          var n=add[j];
+          if(n.nodeType!==1)continue;
+          if((n.matches&&n.matches(SEL_CHROME))||
+             (n.querySelector&&n.querySelector(SEL_CHROME))){sujo=true;break;}
+        }
+      }
+      if(sujo)stripGuiaChrome(d);
+    });
+    mo.observe(d.documentElement,{childList:true,subtree:true});
+  }catch(e){log('watchGuia:',e.message);}
+}
+
+/* ═══ 2e · PINTURA ═══ */
 function paintDoc(d,st){
   if(!d||!d.documentElement)return;
   var r=d.documentElement,b=d.body;
@@ -263,11 +294,19 @@ function paintShell(st){
   if(t)t.textContent=st.hc?'Alto contraste':(st.light?'Claro':'Escuro');
   var f=document.getElementById('navFont');
   if(f)f.textContent=String(st.font).replace('.',',')+' px';
-  /* propaga para a guia aberta e reafirma a remoção do chrome duplicado */
   try{
-    if(frame.contentDocument){
-      paintDoc(frame.contentDocument,st);
-      stripGuiaChrome(frame.contentDocument);
+    var d=frame.contentDocument;
+    if(d){
+      stripGuiaChrome(d);
+      paintDoc(d,st);
+      /* reafirma após o próprio script da guia repintar */
+      setTimeout(function(){try{paintDoc(frame.contentDocument,st);
+        stripGuiaChrome(frame.contentDocument);}catch(e){}},60);
+      /* avisa a guia por postMessage · guias que escutam sincronizam sozinhas */
+      try{
+        frame.contentWindow.postMessage({type:'sw:theme',light:st.light,hc:st.hc,
+          underline:st.underline,font:st.font,dens:st.dens},'*');
+      }catch(e){}
     }
   }catch(e){}
 }
@@ -295,6 +334,9 @@ window.addEventListener('storage',function(e){
 if(mqDark.addEventListener)mqDark.addEventListener('change',function(){
   if(readCfg().followOS)paintShell();
 });
+/* volta de cache / recarga forçada do config.html */
+window.addEventListener('pageshow',function(){paintShell();});
+window.addEventListener('focus',function(){paintShell();});
 
 /* ═══════════════ 3 · BARRA DE PROGRESSO ═══════════════ */
 function barStart(){clearTimeout(barTimer);bar.classList.remove('done');bar.classList.add('on');}
@@ -325,9 +367,6 @@ function falha(file,motivo){
   errBox.classList.add('on');
   log('falha em',file,'·',motivo);
 }
-
-/* v5.2 · embed=1 na query: sinal explícito para a guia se reconhecer
-   embutida mesmo se a checagem de window.parent falhar. */
 function comEmbed(query){
   var q=(query||'').replace(/^\?/,'');
   if(!/(^|&)embed=1(&|$)/.test(q)) q = q ? q+'&embed=1' : 'embed=1';
@@ -339,6 +378,7 @@ function go(file,push,query){
   if(file===atual&&carregou&&!query)return;
 
   atual=file;carregou=false;
+  if(mo){mo.disconnect();mo=null;}
   errBox.classList.remove('on');
   barStart();
 
@@ -376,13 +416,19 @@ frame.addEventListener('load',function(){
   if(!d)return log('contentDocument vazio — sirva por http://, não file://');
 
   try{
-    /* 1 · chrome duplicado sai do DOM ANTES de qualquer pintura */
+    /* 1 · chrome duplicado sai do DOM e a folha kill entra */
     stripGuiaChrome(d);
 
-    /* 2 · preferências aplicadas em seguida, evita flash na guia */
-    paintDoc(d,resolve());
+    /* 2 · observer permanente contra reinserções */
+    watchGuia(d);
 
-    /* 3 · links internos passam pelo roteador */
+    /* 3 · tema aplicado e notificado */
+    var st=resolve();
+    paintDoc(d,st);
+    try{frame.contentWindow.postMessage({type:'sw:theme',light:st.light,hc:st.hc,
+      underline:st.underline,font:st.font,dens:st.dens},'*');}catch(e){}
+
+    /* 4 · links internos passam pelo roteador */
     var as=d.querySelectorAll('a[href]');
     for(var i=0;i<as.length;i++){
       var raw=as[i].getAttribute('href')||'';
@@ -398,16 +444,20 @@ frame.addEventListener('load',function(){
       })(as[i],alvo,raw);
     }
 
-    /* 4 · teclado e menu funcionam de dentro do iframe */
+    /* 5 · teclado e menu funcionam de dentro do iframe */
     d.addEventListener('keydown',relayKeys);
     d.addEventListener('click',function(){if(swNav.isOpen())swNav.close();});
 
-    /* 5 · a guia recebe o foco */
+    /* 6 · foco na guia */
     if(frame.contentWindow&&frame.contentWindow.focus)frame.contentWindow.focus();
 
-    /* 6 · rede de segurança: se a guia repintar o próprio tema e
-       reinserir algo, o chrome é removido de novo no próximo tick */
-    setTimeout(function(){ try{ stripGuiaChrome(frame.contentDocument); }catch(e){} },80);
+    /* 7 · redes de segurança escalonadas */
+    [40,140,400,1200].forEach(function(ms){
+      setTimeout(function(){
+        try{ stripGuiaChrome(frame.contentDocument);
+             paintDoc(frame.contentDocument,resolve()); }catch(e){}
+      },ms);
+    });
   }catch(e){log('pós-processamento parcial:',e.message);}
 });
 
