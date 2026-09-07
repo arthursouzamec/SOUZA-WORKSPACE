@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simbologias · Souza Workspace</title>
+
+<!-- ANTI-FLASH · lê sw.config.v1, cai para chaves antigas · NUNCA grava -->
+<script>
+(function(){try{
+  var r=document.documentElement,c={};
+  try{c=JSON.parse(localStorage.getItem('sw.config.v1')||'{}')||{}}catch(e){}
+  if(c.theme===undefined&&c.hc===undefined&&c.followOS===undefined){
+    c={theme:localStorage.getItem('sw_theme')==='light'?'light':'dark',
+       hc:localStorage.getItem('sw_hc')==='1',followOS:false};
+  }
+  var dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  var light=(c.followOS?!dark:c.theme==='light')&&!c.hc;
+  if(c.hc)r.className+=' hc pre-hc';
+  else if(light)r.className+=' light pre-light';
+  if(c.underline)r.className+=' ul-links';
+  if(c.dens==='compacta')r.className+=' dens-compact';
+  if(c.font)r.style.fontSize=c.font+'px';
+  r.style.colorScheme=light?'light':'dark';
+  try{if(window.parent&&window.parent!==window)r.classList.add('embed');}catch(e){r.classList.add('embed');}
+}catch(e){}})();
+</script>
+
+<link rel="preload" href="fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Sora-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css" />
+
+<style>
+/* ══════════════════════════════════════════════════════════════════════════
+   SIMBOLOGIAS · v5.2 · guia pura, sem chrome de navegação
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 00 · REMOÇÃO DEFINITIVA DA SEGUNDA NAVBAR ─────────────────────────── */
+.nav,.nav-toggle,.nav-scrim,.brand,.nav-foot{display:none!important}
+
+/* ── 01 · CANVAS · não reserva espaço para navbar alguma ───────────────── */
+main.sw-main{
+  max-width:min(2360px,100%);
+  margin-inline:auto;
+  padding-left:clamp(18px,2vw,40px);
+  padding-right:clamp(18px,2vw,40px);
+  padding-top:clamp(18px,1.8vw,32px);
+  padding-bottom:var(--sp-12);
+}
+@media(max-width:860px){
+  main.sw-main{padding-left:clamp(16px,4vw,24px);padding-right:clamp(16px,4vw,24px);
+    padding-top:clamp(14px,3vw,20px)}
+}
+
+/* ── 02 · HERO ─────────────────────────────────────────────────────────── */
+.sw-hero{display:grid;gap:var(--sp-6);align-items:end;grid-template-columns:1fr;
+  margin-bottom:var(--sp-5)}
+.sw-hero h2{margin-bottom:8px;font-size:clamp(1.625rem,2.7vw,var(--fs-3xl));letter-spacing:-.025em}
+.sw-hero-side{display:flex;flex-direction:column;gap:var(--sp-3);align-items:flex-start}
+.sw-hero .meta-strip{margin:0;display:grid;gap:var(--sp-3);
+  grid-template-columns:repeat(4,minmax(96px,1fr))}
+@media(min-width:1140px){
+  .sw-hero{grid-template-columns:minmax(0,1fr) auto}
+  .sw-hero-side{align-items:flex-end}
+}
+
+/* ── 03 · COMMAND BAR ──────────────────────────────────────────────────── */
+.sw-cmd{position:sticky;top:0;z-index:40;isolation:isolate;
+  display:grid;align-items:center;gap:6px var(--sp-5);
+  grid-template-columns:minmax(280px,1fr) auto auto;
+  grid-template-areas:"search kpis actions" "hint kpis actions";
+  margin-bottom:var(--sp-4);padding:12px var(--sp-5) 11px;
+  background:var(--glass);backdrop-filter:var(--blur);
+  border:1px solid var(--line-2);border-top:2px solid var(--brand-500);
+  border-radius:var(--r-lg);box-shadow:var(--e-2),var(--hairline)}
+body.light .sw-cmd{background:rgba(255,255,255,.86);border-top-color:var(--brand-400)}
+body.hc .sw-cmd{background:#000;border:2px solid #fff;backdrop-filter:none}
+.sw-cmd .cmd-search{grid-area:search;min-width:0}
+.sw-cmd .cmd-hint{grid-area:hint;padding-left:2px;font-size:var(--fs-xs);
+  line-height:1.3;color:var(--ink-3);min-height:15px}
+.sw-cmd .cmd-hint.err{color:var(--err-ink);font-weight:600}
+.sw-cmd .cmd-kpis{grid-area:kpis}
+.sw-cmd .cmd-actions{grid-area:actions;display:flex;gap:var(--sp-2);flex-wrap:wrap;
+  align-items:center;justify-content:flex-end}
+.cmd-kpis{display:flex;align-items:center;gap:var(--sp-5);white-space:nowrap;
+  font-family:var(--mono);font-size:var(--fs-micro);font-weight:700;
+  letter-spacing:var(--tr-wide);text-transform:uppercase;color:var(--ink-3)}
+.cmd-kpis > div{padding-left:var(--sp-5);border-left:1px solid var(--line)}
+.cmd-kpis > div:first-child{padding-left:0;border-left:0}
+.cmd-kpis b{display:block;margin-top:3px;font-family:var(--display);font-size:1rem;
+  font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+body.hc .cmd-kpis > div{border-left-color:#fff}
+.cmd-ult{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1180px){
+  .sw-cmd{position:static;backdrop-filter:none;background:var(--surf-1);
+    grid-template-columns:1fr;grid-template-areas:"search" "hint" "kpis" "actions"}
+  body.light .sw-cmd{background:#fff}
+  .sw-cmd .cmd-actions{justify-content:flex-start}
+  .cmd-ult{max-width:none}
+}
+
+/* ── 04 · CAMPOS ───────────────────────────────────────────────────────── */
+.fld{--fh:44px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld > label,.fld > .lbl{display:block;margin:0;font-family:var(--mono);
+  font-size:var(--fs-micro);font-weight:700;letter-spacing:var(--tr-wide);
+  text-transform:uppercase;color:var(--ink-3);line-height:1.2;min-height:13px}
+.fld .ctl{position:relative;display:flex;align-items:center;min-width:0}
+.fld input[type="text"],.fld input[type="search"],.fld select,.fld .btn{
+  height:var(--fh);width:100%;border-radius:var(--r-md)}
+.fld input[type="text"],.fld input[type="search"]{padding:0 14px}
+.fld select{padding:0 38px 0 14px}
+body.hc .fld select{padding:0 14px}
+.fld .ctl.has-ico input{padding-left:40px;padding-right:40px}
+.fld .ctl .ico-l{position:absolute;left:13px;width:16px;height:16px;pointer-events:none;
+  color:var(--ink-4);stroke-width:2;stroke-linecap:round;transition:color var(--t-fast)}
+.fld .ctl:focus-within .ico-l{color:var(--brand-400)}
+.fld .ctl .btn-x{position:absolute;right:8px;width:28px;height:28px;display:grid;
+  place-items:center;padding:0;border:0;background:transparent;color:var(--ink-4);
+  border-radius:var(--r-xs);cursor:pointer;font-size:var(--fs-sm);line-height:1;
+  opacity:0;transition:opacity var(--t-fast),color var(--t-fast),background var(--t-fast)}
+.fld .ctl input:not(:placeholder-shown) ~ .btn-x,
+.fld .ctl:focus-within .btn-x{opacity:1}
+.fld .ctl .btn-x:hover{color:var(--ink);background:var(--surf-3)}
+.fld input[type="search"]::-webkit-search-cancel-button{display:none}
+.fld .msg{min-height:17px;font-size:var(--fs-xs);line-height:1.35;color:var(--ink-3)}
+
+/* ── 05 · WORKSPACE ────────────────────────────────────────────────────── */
+.sw-work{display:grid;gap:var(--gap);align-items:start;grid-template-columns:1fr}
+@media(min-width:1200px){.sw-work{grid-template-columns:308px minmax(0,1fr)}}
+.sw-rail{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+.sw-rail .card{margin-bottom:0}
+@media(min-width:1200px){
+  .sw-rail{position:sticky;top:16px;max-height:calc(100dvh - 40px);
+    overflow:auto;padding:2px 6px 2px 2px}
+}
+.sw-col{min-width:0}
+
+/* ── 06 · RAIL · índice de categorias ──────────────────────────────────── */
+.rail-pad{padding:var(--sp-4) var(--sp-5)}
+.fchips{display:flex;flex-direction:column;gap:5px;margin-top:var(--sp-4)}
+.fchip{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  cursor:pointer;text-align:left;padding:10px 12px;border-radius:var(--r-sm);
+  font-family:var(--mono);font-size:var(--fs-micro);font-weight:700;
+  letter-spacing:var(--tr-wide);text-transform:uppercase;color:var(--ink-2);
+  background:var(--surf-2);border:1px solid var(--line);box-shadow:var(--hairline);
+  transition:color var(--t-fast),background var(--t-fast),border-color var(--t-fast),
+    translate var(--t-fast),box-shadow var(--t-fast)}
+body.light .fchip{background:#fff;border-color:#D4DFEC}
+.fchip:hover{color:var(--ink);border-color:var(--brand-500);background:var(--brand-soft);translate:3px 0}
+.fchip.on{background:var(--g-brand);border-color:transparent;color:#fff;
+  box-shadow:var(--e-1),inset 0 1px 0 rgba(255,255,255,.24)}
+.fchip b{font-weight:700;font-size:var(--fs-micro);opacity:.75;flex:0 0 auto}
+.fchip.on b{opacity:.92}
+.fchip:focus-visible{outline:2px solid var(--brand-500);outline-offset:2px}
+body.hc .fchip{background:#000;border:1px solid #fff;color:#fff;translate:none}
+body.hc .fchip.on,body.hc .fchip:hover{background:#ff0;color:#000;translate:none}
+
+/* ── 07 · BARRA DE RESULTADOS ──────────────────────────────────────────── */
+.sw-resbar{display:grid;gap:var(--sp-3) var(--sp-5);align-items:center;
+  grid-template-columns:minmax(0,1fr) auto;
+  padding:var(--sp-3) var(--sp-5);margin-bottom:var(--sp-3);
+  background:var(--surf-1);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--e-1),var(--hairline)}
+body.light .sw-resbar{background:#fff}
+@media(max-width:960px){.sw-resbar{grid-template-columns:1fr}}
+.sw-resbar .lead{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;min-width:0}
+.sw-resbar .lead h3{display:flex;align-items:center;gap:9px;font-size:var(--fs-base);margin:0}
+.sw-resbar .lead h3::before{content:"";width:8px;height:8px;border-radius:2px;flex:0 0 8px;
+  background:var(--g-brand);box-shadow:0 0 12px var(--brand-glow)}
+body.hc .sw-resbar{border:2px solid #fff}
+body.hc .sw-resbar .lead h3::before{background:#ff0;box-shadow:none}
+.sw-resbar .segs{display:flex;gap:var(--sp-3);flex-wrap:wrap;justify-content:flex-end;align-items:center}
+@media(max-width:960px){.sw-resbar .segs{justify-content:flex-start}}
+
+/* ── 08 · PAINEL DE FILTROS ────────────────────────────────────────────── */
+.sw-fbody{display:flex;flex-direction:column}
+.sw-fbody[hidden]{display:none}
+.fblock{padding:var(--sp-5);border-bottom:1px solid var(--line)}
+.fblock:last-child{border-bottom:0}
+.fblock-title{display:flex;align-items:center;gap:9px;margin:0 0 var(--sp-4)}
+.fblock-title span{font-family:var(--mono);font-size:var(--fs-micro);font-weight:700;
+  letter-spacing:var(--tr-wide);text-transform:uppercase;color:var(--ink-3)}
+.fblock-title::before{content:"";width:3px;height:12px;border-radius:2px;flex:0 0 3px;background:var(--g-brand)}
+body.hc .fblock-title::before{background:#ff0}
+.fblock-title .line{flex:1;height:1px;background:var(--g-line);opacity:.55}
+.fgrid{display:grid;gap:var(--sp-4) var(--sp-5);align-items:start;
+  grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1280px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.fgrid{grid-template-columns:1fr}}
+.fopts{display:grid;gap:12px var(--sp-5);grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.fopts .chk{margin:0;align-items:center}
+
+/* ── 09 · CARTÕES ──────────────────────────────────────────────────────── */
+.sw-cards{display:grid;gap:var(--sp-3);margin-top:var(--sp-4);align-items:stretch;
+  grid-template-columns:repeat(auto-fill,minmax(var(--cw,272px),1fr))}
+.sw-cards[data-dens="compact"]{--cw:198px;gap:10px}
+.sw-cards[data-dens="normal"]{--cw:272px}
+.sw-cards[data-dens="wide"]{--cw:376px}
+.sw-cards[hidden]{display:none!important}
+.sw-catbar{grid-column:1/-1;display:flex;align-items:center;gap:var(--sp-3);
+  margin:var(--sp-6) 0 2px;padding-bottom:7px;border-bottom:1px solid var(--line);
+  scroll-margin-top:120px}
+.sw-catbar:first-child{margin-top:0}
+.sw-catbar h4{margin:0;font-family:var(--mono);font-size:var(--fs-xs);font-weight:700;
+  letter-spacing:var(--tr-wide);text-transform:uppercase;color:var(--brand-300)}
+body.light .sw-catbar h4{color:var(--brand-700)}
+body.hc .sw-catbar h4{color:#ff0}
+.sw-catbar .line{flex:1;height:1px;background:linear-gradient(90deg,var(--line-2),transparent)}
+.sw-catbar .n{padding:2px 9px;border:1px solid var(--line-2);border-radius:var(--r-pill);
+  font-family:var(--mono);font-size:var(--fs-micro);font-weight:700;color:var(--ink-3);flex:0 0 auto}
+.symc{position:relative;overflow:hidden;display:grid;gap:0 12px;align-items:start;
+  grid-template-columns:auto 1fr;padding:12px;
+  background:var(--surf-1);border:1px solid var(--line);border-radius:var(--r-md);
+  box-shadow:var(--e-1),var(--hairline);
+  transition:transform var(--t-base),border-color var(--t-fast),
+    box-shadow var(--t-base),background var(--t-fast)}
+body.light .symc{background:#fff}
+.symc::before{content:"";position:absolute;inset:0 auto 0 0;width:2px;opacity:0;
+  background:var(--g-brand);transition:opacity var(--t-base)}
+.symc:hover{transform:translateY(-4px);border-color:var(--line-2);
+  box-shadow:var(--e-3),var(--hairline);background:var(--surf-2)}
+.symc:hover::before{opacity:1}
+.symc .glyph-btn{grid-row:1/3;align-self:center}
+.symc .d{margin:0;padding-right:28px;font-size:var(--fs-base);font-weight:600;
+  line-height:1.34;color:var(--ink)}
+.symc .f{margin:4px 0 0;font-size:var(--fs-xs);line-height:1.5;color:var(--ink-2);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sw-cards[data-dens="compact"] .symc .f{display:none}
+.sw-cards[data-dens="wide"] .symc .f{-webkit-line-clamp:5}
+.sw-cards.nofn .symc .f{display:none}
+.symc .fav-btn{position:absolute;top:6px;right:6px;width:28px;height:28px;
+  font-size:var(--fs-sm);opacity:0;transition:opacity var(--t-fast),color var(--t-fast)}
+.symc:hover .fav-btn,.symc .fav-btn.on,.symc .fav-btn:focus-visible{opacity:1}
+.symc.copied{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+body.hc .symc{border:2px solid #fff}
+body.hc .symc:hover{transform:none}
+body.hc .symc::before{display:none}
+.glyph-btn{display:inline-flex;align-items:center;justify-content:center;
+  min-width:54px;min-height:46px;padding:6px 10px;cursor:copy;
+  border-radius:var(--r-sm);border:1px solid var(--line-2);
+  font-family:var(--mono);font-size:1.375rem;font-weight:700;line-height:1;
+  color:var(--brand-300);background:var(--brand-soft);text-shadow:0 0 18px var(--brand-glow);
+  transition:transform var(--t-base),color var(--t-fast),background var(--t-fast),
+    border-color var(--t-fast),box-shadow var(--t-base)}
+body.light .glyph-btn{color:var(--brand-700);text-shadow:none;border-color:#C9D6E5}
+.sw-cards[data-dens="compact"] .glyph-btn{min-width:44px;min-height:38px;font-size:1.1875rem}
+.glyph-btn:hover{color:#fff;background:var(--g-brand);border-color:transparent;
+  text-shadow:none;transform:translateY(-2px) scale(1.05);box-shadow:var(--halo)}
+.glyph-btn:active{transform:translateY(0) scale(.96)}
+.glyph-btn:focus-visible{outline:2px solid var(--brand-500);outline-offset:3px}
+.copied .glyph-btn{color:#fff;background:var(--ok);border-color:var(--ok);text-shadow:none}
+body.hc .glyph-btn{color:#ff0;background:#000;border:1px solid #fff;text-shadow:none}
+body.hc .glyph-btn:hover{background:#ff0;color:#000;transform:none;box-shadow:none}
+.fav-btn.on{color:var(--warn-ink);border-color:var(--warn);background:var(--warn-soft)}
+body.hc .fav-btn.on{color:#ff0;border-color:#ff0;background:#000}
+
+/* ── 10 · TABELA ───────────────────────────────────────────────────────── */
+.sw-tablewrap{overflow:hidden;margin-top:var(--sp-4);max-height:none}
+.sw-tablewrap[hidden]{display:none!important}
+.sw-scroll{overflow:auto;max-height:clamp(400px,72dvh,1080px);
+  overscroll-behavior:contain;scroll-behavior:smooth}
+#tbl{min-width:740px}
+#tbl thead th{top:0}
+#tbl th:nth-child(1),#tbl td:nth-child(1){width:118px}
+#tbl th:nth-child(4),#tbl td:nth-child(4){width:84px}
+#tbl tbody td{vertical-align:middle}
+table.nofn th:nth-child(3),table.nofn td:nth-child(3){display:none}
+.cat-row td{padding:9px 16px;
+  background:linear-gradient(90deg,var(--brand-soft-2),transparent 74%);
+  border-top:1px solid var(--line-2);border-bottom:none}
+.cat-row:hover td{background:linear-gradient(90deg,var(--brand-soft-2),transparent 74%)}
+.cat-row:hover td:first-child{box-shadow:none}
+.cat-row .cat-tag{display:inline-block;padding-left:10px;
+  border-left:3px solid var(--brand-400);font-family:var(--mono);
+  font-size:var(--fs-micro);font-weight:700;letter-spacing:var(--tr-wide);
+  text-transform:uppercase;color:var(--brand-300)}
+body.light .cat-row .cat-tag{color:var(--brand-700);border-left-color:var(--brand-500)}
+body.hc .cat-row td{background:#000;border-top:2px solid #fff}
+body.hc .cat-row .cat-tag{color:#ff0;border-left-color:#ff0}
+
+/* ── 11 · FAVORITOS ────────────────────────────────────────────────────── */
+.sw-favgrid{display:flex;flex-wrap:wrap;gap:8px;padding:var(--sp-4) var(--sp-5);
+  max-height:216px;overflow:auto}
+.sw-favgrid .fav-item{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;
+  background:var(--surf-2);border:1px solid var(--line);border-radius:var(--r-pill)}
+body.light .sw-favgrid .fav-item{background:#fff}
+body.hc .sw-favgrid .fav-item{background:#000;border:1px solid #fff}
+.sw-favgrid .fav-item .glyph-btn{min-width:38px;min-height:32px;font-size:1.0625rem;
+  border-radius:var(--r-pill)}
+.sw-favgrid .fav-item span{font-size:var(--fs-xs);color:var(--ink-2);max-width:150px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-favgrid .fav-item .fav-btn{width:28px;height:28px;font-size:var(--fs-sm);
+  border:0;background:transparent}
+.sw-favgrid .none{font-family:var(--mono);font-size:var(--fs-xs);
+  letter-spacing:var(--tr-wide);color:var(--ink-3)}
+
+/* ── 12 · SCROLLBARS ───────────────────────────────────────────────────── */
+.sw-scroll,.sw-favgrid,.sw-rail{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.sw-scroll::-webkit-scrollbar,.sw-favgrid::-webkit-scrollbar,
+.sw-rail::-webkit-scrollbar{width:10px;height:10px}
+.sw-scroll::-webkit-scrollbar-thumb,.sw-favgrid::-webkit-scrollbar-thumb,
+.sw-rail::-webkit-scrollbar-thumb{background:var(--line-2);border:3px solid transparent;
+  background-clip:content-box;border-radius:var(--r-pill)}
+.sw-scroll::-webkit-scrollbar-thumb:hover{background:var(--brand-500);background-clip:content-box}
+
+/* ── 13 · VOLTAR AO TOPO ───────────────────────────────────────────────── */
+.sw-top{position:fixed;right:20px;bottom:20px;z-index:70;width:44px;height:44px;
+  display:grid;place-items:center;cursor:pointer;font-size:var(--fs-lg);
+  color:var(--ink-2);background:var(--surf-2);border:1px solid var(--line-2);
+  border-radius:var(--r-pill);box-shadow:var(--e-2),var(--hairline);
+  transition:color var(--t-fast),background var(--t-fast),
+    border-color var(--t-fast),transform var(--t-fast),box-shadow var(--t-fast)}
+body.light .sw-top{background:#fff}
+.sw-top[hidden]{display:none}
+.sw-top:hover{color:#fff;background:var(--g-brand);border-color:transparent;
+  transform:translateY(-3px);box-shadow:var(--e-3)}
+body.hc .sw-top{background:#000;border:2px solid #fff;color:#fff}
+body.hc .sw-top:hover{background:#ff0;color:#000;transform:none}
+
+@media(max-width:860px){.sw-scroll{max-height:64dvh}}
+@media print{.sw-cmd,.sw-rail,.sw-resbar,.sw-top,.sw-fbody{display:none!important}}
+</style>
+</head>
+<body>
+
+<main id="conteudo" class="sw-main">
+
+  <!-- ═══════════════ HERO ═══════════════ -->
+  <header class="page-head edge spot sw-hero">
+    <div>
+      <p class="breadcrumb"><span>Souza Workspace</span><span>Referência</span><span>Simbologias</span></p>
+      <h2>Simbologias</h2>
+      <p class="readable">GD&amp;T, cotagem, grandezas mecânicas, letras gregas, matemática aplicada,
+        unidades SI, roscas, ajustes e sobrescritos. <b>Clique no símbolo</b> para copiar.</p>
+    </div>
+    <div class="sw-hero-side">
+      <div class="meta-strip">
+        <div class="meta-card"><span>Símbolos</span><strong id="kTotal">0</strong></div>
+        <div class="meta-card"><span>Categorias</span><strong id="kCats">0</strong></div>
+        <div class="meta-card"><span>Exibidos</span><strong id="kShow">0</strong></div>
+        <div class="meta-card"><span>Favoritos</span><strong id="kFav">0</strong></div>
+      </div>
+      <span class="status"><span class="dot rdy" id="stDot"></span><span id="stTotal">0 símbolos</span></span>
+    </div>
+  </header>
+
+  <!-- ═══════════════ COMMAND BAR ═══════════════ -->
+  <section class="sw-cmd" aria-label="Barra de comando">
+    <div class="fld cmd-search" style="gap:0">
+      <div class="ctl has-ico">
+        <svg class="ico-l" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="Pesquisar: diâmetro, sigma, perpendicular, grau…"
+               autocomplete="off" aria-label="Pesquisar símbolo" aria-describedby="qMsg">
+        <button class="btn-x" id="qClear" type="button" aria-label="Limpar busca">✕</button>
+      </div>
+    </div>
+
+    <p class="cmd-hint" id="qMsg">A busca ignora acentuação e maiúsculas.</p>
+
+    <div class="cmd-kpis">
+      <div>Exibidos<b><span id="cntView">0</span></b></div>
+      <div>Favoritos<b><span id="cntFav">0</span></b></div>
+    </div>
+
+    <div class="cmd-actions">
+      <span class="tag info plain cmd-ult" id="tgUlt">Nenhuma cópia ainda</span>
+      <button class="mini" id="btnFocus" type="button">Focar</button>
+      <button class="mini" id="btnCsv" type="button">CSV</button>
+      <button class="mini pri" id="btnCopyAll" type="button">Copiar visíveis</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════ WORKSPACE ═══════════════ -->
+  <div class="sw-work">
+
+    <aside class="sw-rail" aria-label="Índice e favoritos">
+
+      <section class="card flush edge">
+        <div class="card-head">
+          <h3>Categorias</h3>
+          <span class="counter"><b id="kCatsMirror">Σ</b></span>
+        </div>
+        <div class="rail-pad">
+          <div class="fld">
+            <label for="catQuick">Localizar categoria</label>
+            <div class="ctl has-ico">
+              <svg class="ico-l" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg>
+              <input type="text" id="catQuick" placeholder="gd&amp;t, rosca, grega…" autocomplete="off">
+              <button class="btn-x" id="catClear" type="button" aria-label="Limpar">✕</button>
+            </div>
+            <span class="msg">Filtra o índice abaixo</span>
+          </div>
+          <nav class="fchips" id="catChips" aria-label="Filtro por categoria"></nav>
+        </div>
+      </section>
+
+      <section class="card flush edge">
+        <div class="card-head">
+          <h3>Favoritos</h3>
+          <div class="cluster">
+            <button class="mini" id="btnFavCopy" type="button">Copiar</button>
+            <button class="mini danger" id="btnFavClear" type="button">Limpar</button>
+          </div>
+        </div>
+        <div class="sw-favgrid" id="favGrid"></div>
+      </section>
+
+      <section class="card">
+        <div class="between"><h4>Última cópia</h4><span class="tag info">clipboard</span></div>
+        <pre id="preUlt" style="margin-top:var(--sp-3)">—</pre>
+        <span class="hint">O conteúdo copiado permanece disponível na
+          <b>área de transferência</b> do navegador.</span>
+      </section>
+    </aside>
+
+    <div class="sw-col">
+
+      <div class="sw-resbar">
+        <div class="lead">
+          <h3>Resultados</h3>
+          <span class="tag info plain" id="tgFiltro">sem filtro</span>
+        </div>
+        <div class="segs">
+          <div class="seg" role="group" aria-label="Modo de exibição">
+            <button type="button" data-view="cards" aria-pressed="true">Cartões</button>
+            <button type="button" data-view="table" aria-pressed="false">Tabela</button>
+            <button type="button" data-view="fav" aria-pressed="false">Favoritos</button>
+          </div>
+          <div class="seg" role="group" aria-label="Densidade">
+            <button type="button" data-dens="compact" aria-pressed="false">Compacta</button>
+            <button type="button" data-dens="normal" aria-pressed="true">Normal</button>
+            <button type="button" data-dens="wide" aria-pressed="false">Ampla</button>
+          </div>
+          <button class="mini" id="btnCollapse" type="button" aria-expanded="true"
+                  aria-controls="fBody">Recolher</button>
+        </div>
+      </div>
+
+      <section class="card flush">
+        <div class="sw-fbody" id="fBody">
+          <div class="fblock">
+            <p class="fblock-title"><span>Refinamento</span><span class="line"></span></p>
+            <div class="fgrid">
+              <div class="fld">
+                <label for="col">Buscar em</label>
+                <div class="ctl"><select id="col">
+                  <option value="all">Todas as colunas</option>
+                  <option value="0">Symbol</option>
+                  <option value="1">Descrição</option>
+                  <option value="2">Função</option>
+                </select></div>
+                <span class="msg">Restringe o campo comparado</span>
+              </div>
+              <div class="fld">
+                <label for="cat">Categoria</label>
+                <div class="ctl"><select id="cat"><option value="all">Todas as categorias</option></select></div>
+                <span class="msg">Filtre pelo grupo técnico</span>
+              </div>
+              <div class="fld">
+                <span class="lbl">Reinício</span>
+                <div class="ctl">
+                  <button class="btn ghost" id="btnReset" type="button">Limpar filtros</button>
+                </div>
+                <span class="msg">Restaura busca, coluna, categoria e ordem</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="fblock">
+            <p class="fblock-title"><span>Preferências de exibição</span><span class="line"></span></p>
+            <div class="fopts">
+              <label class="chk"><input type="checkbox" id="tgGroup" checked><span class="bx"></span> Agrupar por categoria</label>
+              <label class="chk"><input type="checkbox" id="tgHl" checked><span class="bx"></span> Destacar termo buscado</label>
+              <label class="chk"><input type="checkbox" id="ckToast" checked><span class="bx"></span> Notificar cada cópia</label>
+              <label class="chk"><input type="checkbox" id="ckFn"><span class="bx"></span> Ocultar coluna “Função”</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="viewCards" class="sw-cards" data-dens="normal"></div>
+
+      <div class="table-wrap sw-tablewrap" id="viewTable" hidden>
+        <div class="sw-scroll" id="swScroll" tabindex="0">
+          <table id="tbl">
+            <thead>
+              <tr>
+                <th class="sortable" data-c="0" aria-sort="none">Symbol</th>
+                <th class="sortable" data-c="1" aria-sort="none">Descrição</th>
+                <th class="sortable" data-c="2" aria-sort="none">Função</th>
+                <th class="nowrap">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+            <tfoot><tr><td colspan="4"><span class="counter" id="foot">—</span></td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="empty-state" id="vazio" hidden>
+        <div class="glyph" aria-hidden="true">⌕</div>
+        <p>Nenhum símbolo encontrado</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<button class="sw-top" id="btnTop" type="button" aria-label="Voltar ao topo" hidden>↑</button>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+var swReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ═════ TEMA · SOMENTE LEITURA · quem manda é o shell/config ═════ */
+var CFGKEY='sw.config.v1',
+    mqDark=window.matchMedia('(prefers-color-scheme: dark)');
+
+function readCfg(){
+  var c={};
+  try{c=JSON.parse(localStorage.getItem(CFGKEY)||'{}')||{};}catch(e){}
+  if(c.theme===undefined&&c.hc===undefined&&c.followOS===undefined){
+    try{c={theme:localStorage.getItem('sw_theme')==='light'?'light':'dark',
+           hc:localStorage.getItem('sw_hc')==='1',followOS:false};}catch(e){}
+  }
+  return c;
+}
+function resolveTheme(c){
+  c=c||readCfg();
+  var light=(c.followOS?!mqDark.matches:c.theme==='light')&&!c.hc;
+  return {light:!!light,hc:!!c.hc,underline:!!c.underline,
+          dens:c.dens==='compacta'?'compacta':'confortavel',
+          font:parseFloat(c.font)||0};
+}
+var themingTimer=null;
+function paint(st){
+  var r=document.documentElement,b=document.body;
+  r.classList.add('theming');
+  r.classList.toggle('light',st.light); b.classList.toggle('light',st.light);
+  r.classList.toggle('hc',st.hc);       b.classList.toggle('hc',st.hc);
+  r.classList.toggle('ul-links',st.underline); b.classList.toggle('ul-links',st.underline);
+  r.classList.toggle('dens-compact',st.dens==='compacta');
+  r.classList.remove('pre-light','pre-hc');
+  r.style.colorScheme=st.light?'light':'dark';
+  if(st.font)r.style.fontSize=st.font+'px';
+  clearTimeout(themingTimer);
+  themingTimer=setTimeout(function(){r.classList.remove('theming');},260);
+}
+paint(resolveTheme());
+
+window.addEventListener('storage',function(e){
+  if(e.key===CFGKEY||e.key==='sw_theme'||e.key==='sw_hc'||e.key===null)paint(resolveTheme());
+});
+window.addEventListener('message',function(e){
+  var d=e.data; if(!d||d.type!=='sw:theme')return;
+  var cur=resolveTheme();
+  paint({light:!!d.light,hc:!!d.hc,
+         underline:d.underline!==undefined?!!d.underline:cur.underline,
+         dens:d.dens||cur.dens,
+         font:parseFloat(d.font)||cur.font});
+});
+if(mqDark.addEventListener)mqDark.addEventListener('change',function(){
+  if(readCfg().followOS)paint(resolveTheme());
+});
+
+/* halo do cursor */
+if(!swReduce){
+  document.addEventListener('pointermove',function(e){
+    var el=e.target.closest&&e.target.closest('.spot'); if(!el)return;
+    var r=el.getBoundingClientRect();
+    el.style.setProperty('--mx',(e.clientX-r.left)+'px');
+    el.style.setProperty('--my',(e.clientY-r.top)+'px');
+  },{passive:true});
+}
+
+/* ═════ BASE DE DADOS ═════ */
+var DB={
+"Cotagem e desenho técnico":[
+["⌀","Diâmetro","Precede a dimensão de furos, eixos e círculos. Ex.: ⌀25 H7."],
+["R","Raio","Precede a dimensão de arcos e concordâncias. Ex.: R5."],
+["S⌀","Diâmetro esférico","Indica esfera. Ex.: S⌀40."],
+["SR","Raio esférico","Raio de superfície esférica."],
+["□","Quadrado","Seção quadrada. Ex.: □20 = 20×20 mm."],
+["±","Mais ou menos","Tolerância bilateral. Ex.: 50 ±0,1."],
+["×","Multiplicação / repetição","Quantidade de elementos. Ex.: 4× ⌀8."],
+["°","Grau","Unidade de ângulo. Ex.: 45°."],
+["′","Minuto de arco","Subdivisão do grau. Ex.: 30°15′."],
+["″","Segundo de arco / polegada","Segundo de arco ou polegada. Ex.: 1/2″."],
+["⌒","Comprimento de arco","Dimensão medida ao longo do arco."],
+["∠","Ângulo","Indica medida angular entre faces."],
+["⌐","Cone / conicidade","Símbolo de cone com relação de conicidade."],
+["⌵","Rebaixo cônico (escareado)","Furo escareado para parafuso de cabeça cônica."],
+["⌴","Rebaixo cilíndrico","Furo com rebaixo cilíndrico (cabeça Allen/cilíndrica)."],
+["↧","Profundidade","Profundidade de furo ou rebaixo. Ex.: ⌀8 ↧20."],
+["⌂","Escala / não a escala","Cota fora de escala (sublinhada em projeto)."],
+["≈","Aproximadamente","Valor aproximado, não crítico."],
+["⌀t","Zona de tolerância cilíndrica","Zona circular de tolerância de posição. Ex.: ⌀0,1."]
+],
+"GD&T — Tolerâncias geométricas (ASME Y14.5 / ISO 1101)":[
+["⏤","Retilineidade","Controla o desvio de um eixo ou linha em relação à reta perfeita."],
+["⏥","Planicidade","Controla o desvio de uma superfície em relação ao plano perfeito."],
+["○","Circularidade","Controla o desvio de uma seção em relação ao círculo perfeito."],
+["⌭","Cilindricidade","Controla forma circular e retilineidade do eixo simultaneamente."],
+["⌒","Perfil de linha","Controla a forma de uma seção transversal (2D)."],
+["⌓","Perfil de superfície","Controla a forma tridimensional de uma superfície."],
+["∥","Paralelismo","Controla orientação de 0° em relação a um datum."],
+["⊥","Perpendicularidade","Controla orientação de 90° em relação a um datum."],
+["∠","Angularidade","Controla ângulo específico em relação a um datum."],
+["⌖","Posição","Controla a localização de furos, pinos e padrões de furação."],
+["◎","Concentricidade","Controla coincidência dos eixos medianos com o datum."],
+["⌯","Simetria","Controla distribuição simétrica de elementos em torno do datum."],
+["↗","Batimento circular","Variação de uma seção durante rotação de 360°."],
+["⌰","Batimento total","Variação de toda a superfície durante rotação de 360°."],
+["Ⓜ","MMC — Condição máxima de material","Tolerância aplicada no máximo de material (bônus de tolerância)."],
+["Ⓛ","LMC — Condição mínima de material","Tolerância aplicada no mínimo de material."],
+["Ⓟ","Zona de tolerância projetada","Projeta a zona de tolerância acima da superfície (furos rosqueados)."],
+["Ⓔ","Envelope (envoltória)","Exige requisito de envelope perfeito na MMC."],
+["Ⓕ","Elemento livre de restrição","Peça avaliada sem forças de fixação (peças flexíveis)."],
+["Ⓤ","Tolerância desigual bilateral","Distribuição assimétrica da zona de perfil."],
+["⌀","Zona cilíndrica","Precede a tolerância para indicar zona cilíndrica no quadro."],
+["▲","Datum (triângulo cheio)","Identifica a superfície de referência (datum A, B, C)."]
+],
+"Acabamento superficial (ISO 1302)":[
+["√","Símbolo básico de superfície","Base das indicações de estado de superfície."],
+["⏨","Remoção de material obrigatória","Superfície deve ser usinada."],
+["Ra","Rugosidade média aritmética","Parâmetro mais usado de rugosidade (μm). Ex.: Ra 1,6."],
+["Rz","Rugosidade média das alturas","Média dos 5 maiores pico-vale (μm)."],
+["Rt","Rugosidade total","Maior pico-vale de todo o perfil avaliado (μm)."],
+["Rq","Rugosidade média quadrática (RMS)","Raiz média quadrática dos desvios (μm)."],
+["λc","Cut-off","Comprimento de amostragem do filtro de rugosidade (mm)."],
+["μm","Micrometro","Unidade dos parâmetros de rugosidade (0,001 mm)."]
+],
+"Letras gregas — uso mecânico":[
+["α","Alfa","Ângulo, aceleração angular, coeficiente de dilatação térmica."],
+["β","Beta","Ângulo, índice de esbeltez."],
+["γ","Gama","Peso específico, deformação de cisalhamento, dilatação volumétrica."],
+["δ","Delta (minúsculo)","Deslocamento, deflexão, alongamento absoluto."],
+["Δ","Delta (maiúsculo)","Variação de grandeza. Ex.: ΔT, Δp, ΔL."],
+["ε","Épsilon","Deformação específica (ε = ΔL/L₀)."],
+["ζ","Zeta","Fator de amortecimento, coeficiente de perda localizada."],
+["η","Eta","Rendimento / eficiência."],
+["θ","Teta","Ângulo, temperatura, deslocamento angular."],
+["λ","Lambda","Condutividade térmica, comprimento de onda."],
+["μ","Mi","Coeficiente de atrito, viscosidade dinâmica, prefixo micro."],
+["ν","Ni","Coeficiente de Poisson, viscosidade cinemática."],
+["π","Pi","Constante circular 3,14159…"],
+["ρ","Rô","Massa específica / densidade (kg/m³)."],
+["σ","Sigma (minúsculo)","Tensão normal (tração/compressão) em MPa."],
+["Σ","Sigma (maiúsculo)","Somatório de parcelas."],
+["τ","Tau","Tensão de cisalhamento / torção (MPa)."],
+["φ","Phi","Ângulo de fase, deslocamento angular, diâmetro (informal)."],
+["ω","Ômega (minúsculo)","Velocidade angular (rad/s)."],
+["Ω","Ômega (maiúsculo)","Ohm (resistência), ângulo sólido."]
+],
+"Grandezas mecânicas essenciais":[
+["F","Força","Solicitação vetorial. F = m·a (N)."],
+["M","Momento fletor","Momento que causa flexão em vigas e eixos (N·m)."],
+["T","Torque","Momento torçor aplicado a eixos (N·m)."],
+["p","Pressão","Força normal por área. p = F/A (Pa, bar)."],
+["σadm","Tensão admissível","Tensão máxima segura de projeto (MPa)."],
+["σe","Tensão de escoamento","Início da deformação plástica (MPa)."],
+["σr","Tensão de ruptura","Limite de resistência à tração (MPa)."],
+["E","Módulo de elasticidade","Rigidez do material. E = σ/ε (GPa). Aço ≈ 210 GPa."],
+["G","Módulo de cisalhamento","Rigidez à torção. G = τ/γ (GPa)."],
+["I","Momento de inércia de área","Resistência da seção à flexão (mm⁴)."],
+["J","Momento polar de inércia","Resistência da seção à torção (mm⁴)."],
+["W","Módulo de resistência","W = I/c, usado em σ = M/W (mm³)."],
+["A","Área da seção","Área resistente usada em σ = F/A (mm²)."],
+["FS","Fator de segurança","Razão entre resistência e solicitação (adimensional)."],
+["Kt","Fator de concentração de tensão","Amplificação da tensão em entalhes e mudanças de seção."],
+["n","Rotação","Frequência de rotação do eixo (RPM)."],
+["P","Potência","P = T·ω = F·v (W, kW, CV)."],
+["i","Relação de transmissão","i = n₁/n₂ = Z₂/Z₁."],
+["Re","Número de Reynolds","Define regime laminar ou turbulento (adimensional)."],
+["Q","Vazão volumétrica","Volume por tempo (m³/h, L/min)."],
+["HRC","Dureza Rockwell C","Dureza de aços tratados. Ex.: 58–62 HRC."],
+["HB","Dureza Brinell","Dureza de fundidos e aços recozidos. Ex.: 200 HB."]
+],
+"Matemática aplicada":[
+["√","Raiz quadrada","Extração de raiz em cálculos de tensão e frequência."],
+["∑","Somatório","Soma de forças, momentos ou parcelas."],
+["∫","Integral","Cálculo de áreas, volumes e momentos de inércia."],
+["∂","Derivada parcial","Derivada em relação a uma variável (elementos finitos)."],
+["∞","Infinito","Vida infinita em fadiga, apoio rígido ideal."],
+["≤","Menor ou igual","Critério de verificação. Ex.: σ ≤ σadm."],
+["≥","Maior ou igual","Critério mínimo de projeto."],
+["≠","Diferente","Indica desigualdade."],
+["≅","Congruente / aproximado","Igualdade aproximada."],
+["∝","Proporcional a","Relação de proporcionalidade direta."],
+["→","Tende a / sentido","Direção de vetor ou limite."],
+["⊕","Soma vetorial","Composição de vetores de força."],
+["Ø","Conjunto vazio / diâmetro (uso comum)","Frequentemente usado como diâmetro em softwares (preferir ⌀)."]
+],
+"Unidades e prefixos SI":[
+["N","Newton","Unidade de força (1 N = 1 kg·m/s²)."],
+["N·m","Newton-metro","Unidade de torque e momento."],
+["Pa","Pascal","Unidade de pressão e tensão (1 Pa = 1 N/m²)."],
+["MPa","Megapascal","Tensão em projeto mecânico (1 MPa = 1 N/mm²)."],
+["GPa","Gigapascal","Módulos de elasticidade (aço ≈ 210 GPa)."],
+["bar","Bar","Pressão hidráulica/pneumática (1 bar = 100 kPa)."],
+["kgf","Quilograma-força","Unidade técnica (1 kgf ≈ 9,80665 N)."],
+["lbf","Libra-força","Unidade imperial (1 lbf ≈ 4,44822 N)."],
+["psi","Libra por polegada²","Pressão imperial (1 psi ≈ 6894,76 Pa)."],
+["W","Watt","Unidade de potência (1 W = 1 J/s)."],
+["kW","Quilowatt","Potência de motores (1 kW ≈ 1,36 CV)."],
+["CV","Cavalo-vapor","Potência métrica (1 CV = 735,5 W)."],
+["HP","Horsepower","Potência britânica (1 HP = 745,7 W)."],
+["J","Joule","Unidade de energia e trabalho."],
+["Hz","Hertz","Frequência (ciclos por segundo)."],
+["rad/s","Radiano por segundo","Velocidade angular."],
+["°C","Grau Celsius","Temperatura usual de processo."],
+["K","Kelvin","Temperatura termodinâmica absoluta."],
+["µ","Micro (prefixo)","10⁻⁶. Ex.: µm = 0,001 mm."],
+["m³/h","Metro cúbico por hora","Vazão volumétrica industrial."]
+],
+"Roscas e ajustes":[
+["M","Rosca métrica ISO","Ex.: M12 × 1,75 — diâmetro nominal × passo."],
+["LH","Rosca à esquerda","Aperto no sentido anti-horário."],
+["RH","Rosca à direita","Aperto no sentido horário (padrão)."],
+["UNC","Unified National Coarse","Rosca americana grossa. Ex.: 1/2″-13 UNC."],
+["UNF","Unified National Fine","Rosca americana fina. Ex.: 1/2″-20 UNF."],
+["NPT","National Pipe Taper","Rosca cônica para tubos e vedação por interferência."],
+["BSP","British Standard Pipe","Rosca de tubo padrão britânico (G)."],
+["H7","Tolerância de furo (furo base)","Furo de referência em ajustes. Ex.: ⌀30 H7."],
+["h6","Tolerância de eixo (eixo base)","Eixo de referência em ajustes. Ex.: ⌀30 h6."],
+["H7/g6","Ajuste com folga","Montagem deslizante / rotativa livre."],
+["H7/k6","Ajuste incerto","Pode resultar folga leve ou interferência leve."],
+["H7/p6","Ajuste com interferência","Montagem sob pressão (prensa)."],
+["IT7","Grau de tolerância IT","Classe de precisão dimensional (IT01 fino → IT18 grosseiro)."]
+],
+"Sobrescritos e subscritos":[
+["²","Expoente 2","Área e unidades quadradas. Ex.: mm²."],
+["³","Expoente 3","Volume e unidades cúbicas. Ex.: cm³."],
+["⁴","Expoente 4","Momento de inércia. Ex.: mm⁴."],
+["⁻¹","Expoente -1","Inverso de unidade. Ex.: s⁻¹, K⁻¹."],
+["₀","Índice 0","Condição inicial. Ex.: L₀, ω₀."],
+["₁","Índice 1","Primeiro elemento. Ex.: n₁, T₁."],
+["₂","Índice 2","Segundo elemento. Ex.: n₂, T₂."],
+["ᵢ","Índice i","Elemento genérico em somatórios."]
+]
+};
+
+var ROWS=[];
+Object.keys(DB).forEach(function(c){
+  DB[c].forEach(function(r,i){ROWS.push({id:c+'#'+i,s:r[0],d:r[1],f:r[2],cat:c});});
+});
+var CATS=Object.keys(DB);
+
+/* ═════ ESTADO PERSISTIDO ═════ */
+var FAVKEY='sw_sym_fav',PREFKEY='sw_sym_pref';
+var favs={},prefs={group:true,hl:true,toast:true,view:'cards',dens:'normal',
+                   nofn:false,collapsed:false};
+try{favs=JSON.parse(localStorage.getItem(FAVKEY))||{};}catch(e){}
+try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREFKEY))||{});}catch(e){}
+function saveFavs(){try{localStorage.setItem(FAVKEY,JSON.stringify(favs));}catch(e){}}
+function savePrefs(){try{localStorage.setItem(PREFKEY,JSON.stringify(prefs));}catch(e){}}
+
+/* ═════ REFERÊNCIAS ═════ */
+var tbody=document.getElementById('tbody'),
+    foot=document.getElementById('foot'),
+    q=document.getElementById('q'),
+    col=document.getElementById('col'),
+    cat=document.getElementById('cat'),
+    catQuick=document.getElementById('catQuick'),
+    scroller=document.getElementById('swScroll'),
+    viewTable=document.getElementById('viewTable'),
+    viewCards=document.getElementById('viewCards'),
+    vazio=document.getElementById('vazio'),
+    toastEl=document.getElementById('toast'),
+    favGrid=document.getElementById('favGrid'),
+    catChips=document.getElementById('catChips'),
+    fBody=document.getElementById('fBody'),
+    tbl=document.getElementById('tbl'),
+    qMsg=document.getElementById('qMsg'),
+    btnCollapse=document.getElementById('btnCollapse'),
+    btnTop=document.getElementById('btnTop'),
+    tOut=null;
+
+/* ═════ UTILITÁRIOS ═════ */
+function esc(s){return String(s).replace(/[&<>"]/g,function(m){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function slug(s){return norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function hl(t,term){
+  var e=esc(t); if(!term||!prefs.hl)return e;
+  var n=norm(e),k=norm(term),out='',i=0,p;
+  if(!k)return e;
+  while((p=n.indexOf(k,i))!==-1){
+    out+=e.slice(i,p)+'<mark>'+e.slice(p,p+k.length)+'</mark>';
+    i=p+k.length;
+  }
+  return out+e.slice(i);
+}
+function say(msg,kind){
+  if(kind!=='err'&&!prefs.toast)return;
+  toastEl.textContent=msg;
+  toastEl.className='show'+(kind?' '+kind:'');
+  clearTimeout(tOut);
+  tOut=setTimeout(function(){toastEl.className='';},1900);
+}
+function favCount(){return Object.keys(favs).length;}
+function favList(){return ROWS.filter(function(r){return favs[r.id];});}
+
+/* ═════ ÍNDICES ═════ */
+function fillCats(){
+  var f=catQuick.value.trim().toLowerCase(),cur=cat.value;
+  cat.innerHTML='<option value="all">Todas as categorias</option>';
+  CATS.filter(function(c){return !f||c.toLowerCase().indexOf(f)>-1;})
+      .forEach(function(c){
+        var o=document.createElement('option');
+        o.value=c;o.textContent=c;cat.appendChild(o);
+      });
+  cat.value=[].some.call(cat.options,function(o){return o.value===cur;})?cur:'all';
+}
+function fillChips(){
+  var f=catQuick.value.trim().toLowerCase();
+  var lista=CATS.filter(function(c){return !f||c.toLowerCase().indexOf(f)>-1;});
+  catChips.innerHTML=
+    '<button class="fchip" type="button" data-c="all">Todas <b>'+ROWS.length+'</b></button>'+
+    lista.map(function(c){
+      return '<button class="fchip" type="button" data-c="'+esc(c)+'">'+
+        esc(c.split('—')[0].trim())+' <b>'+DB[c].length+'</b></button>';
+    }).join('');
+}
+
+document.getElementById('kTotal').textContent=ROWS.length;
+document.getElementById('kCats').textContent=CATS.length;
+document.getElementById('kCatsMirror').textContent=CATS.length;
+document.getElementById('stTotal').textContent=ROWS.length+' símbolos';
+
+/* ═════ FILTRO & ORDENAÇÃO ═════ */
+var sortC=-1,sortDir=1;
+function filtrar(){
+  var term=q.value.trim(),t=norm(term),c=col.value,ca=cat.value,list=[];
+  ROWS.forEach(function(r){
+    if(prefs.view==='fav'&&!favs[r.id])return;
+    if(ca!=='all'&&r.cat!==ca)return;
+    if(t){
+      var hay=c==='0'?r.s:c==='1'?r.d:c==='2'?r.f:(r.s+' '+r.d+' '+r.f+' '+r.cat);
+      if(norm(hay).indexOf(t)===-1)return;
+    }
+    list.push(r);
+  });
+  if(sortC>-1){
+    var k=['s','d','f'][sortC];
+    list.sort(function(a,b){return a[k].localeCompare(b[k],'pt-BR')*sortDir;});
+  }
+  return list;
+}
+
+/* ═════ RENDER ═════ */
+function cardHTML(r,term,c){
+  return '<article class="symc">'+
+    '<button class="glyph-btn" type="button" data-copy="'+esc(r.s)+'" '+
+      'title="Copiar '+esc(r.s)+'">'+esc(r.s)+'</button>'+
+    '<div><p class="d">'+hl(r.d,(c==='1'||c==='all')?term:'')+'</p>'+
+    '<p class="f">'+hl(r.f,(c==='2'||c==='all')?term:'')+'</p></div>'+
+    '<button class="icon-btn fav-btn'+(favs[r.id]?' on':'')+'" type="button" '+
+      'data-fav="'+esc(r.id)+'" aria-pressed="'+(favs[r.id]?'true':'false')+'" '+
+      'aria-label="Favoritar '+esc(r.d)+'">★</button></article>';
+}
+
+function render(){
+  var list=filtrar(),term=q.value.trim(),c=col.value,ca=cat.value,
+      cards=prefs.view!=='table';
+
+  viewCards.hidden = !cards || !list.length;
+  viewTable.hidden = cards || !list.length;
+  vazio.hidden = !!list.length;
+
+  if(!list.length&&term){
+    qMsg.textContent='Nenhum símbolo corresponde ao termo pesquisado.';
+    qMsg.className='cmd-hint err';
+  }else{
+    qMsg.textContent='A busca ignora acentuação e maiúsculas.';
+    qMsg.className='cmd-hint';
+  }
+
+  viewCards.dataset.dens=prefs.dens;
+  viewCards.classList.toggle('nofn',prefs.nofn);
+  tbl.classList.toggle('nofn',prefs.nofn);
+
+  var agrupar = prefs.group && ca==='all' && sortC===-1;
+
+  if(cards){
+    var h='',last='';
+    list.forEach(function(r){
+      if(agrupar && r.cat!==last){
+        last=r.cat;
+        var n=list.filter(function(x){return x.cat===r.cat;}).length;
+        h+='<div class="sw-catbar" id="cb-'+slug(r.cat)+'"><h4>'+esc(r.cat)+'</h4>'+
+           '<span class="line"></span><span class="n">'+n+'</span></div>';
+      }
+      h+=cardHTML(r,term,c);
+    });
+    viewCards.innerHTML=h;
+  }else{
+    var th='',lastT='';
+    list.forEach(function(r){
+      if(agrupar && r.cat!==lastT){
+        lastT=r.cat;
+        th+='<tr class="cat-row"><td colspan="4">'+
+            '<span class="cat-tag">'+esc(r.cat)+'</span></td></tr>';
+      }
+      th+='<tr>'+
+        '<td class="sym"><button class="glyph-btn" type="button" '+
+          'data-copy="'+esc(r.s)+'" title="Copiar">'+esc(r.s)+'</button></td>'+
+        '<td class="desc">'+hl(r.d,(c==='1'||c==='all')?term:'')+'</td>'+
+        '<td class="func">'+hl(r.f,(c==='2'||c==='all')?term:'')+'</td>'+
+        '<td class="nowrap"><button class="icon-btn fav-btn'+(favs[r.id]?' on':'')+'" '+
+          'type="button" data-fav="'+esc(r.id)+'" '+
+          'aria-pressed="'+(favs[r.id]?'true':'false')+'" '+
+          'aria-label="Favoritar '+esc(r.d)+'">★</button></td></tr>';
+    });
+    tbody.innerHTML=th;
+    foot.innerHTML='<b>'+list.length+'</b> de '+ROWS.length+' símbolos'+
+                   (ca!=='all'?' · '+esc(ca):'');
+    if(scroller)scroller.scrollTop=0;
+  }
+
+  document.getElementById('cntView').textContent=list.length;
+  document.getElementById('kShow').textContent=list.length;
+  document.getElementById('kFav').textContent=favCount();
+  document.getElementById('cntFav').textContent=favCount();
+
+  var tf=document.getElementById('tgFiltro'),partes=[];
+  if(term)partes.push('“'+term+'”');
+  if(ca!=='all')partes.push(ca.split('—')[0].trim());
+  if(prefs.view==='fav')partes.push('favoritos');
+  if(sortC>-1)partes.push('ordenado');
+  tf.textContent=partes.length?partes.join(' · '):'sem filtro';
+  tf.className='tag plain '+(partes.length?'novo':'info');
+
+  document.getElementById('stDot').className=
+    !list.length?'dot err':
+    ((term||ca!=='all'||prefs.view==='fav')?'dot run':'dot rdy');
+
+  document.querySelectorAll('.seg [data-view]').forEach(function(b){
+    var on=b.dataset.view===prefs.view;
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.classList.toggle('on',on);
+  });
+  document.querySelectorAll('.seg [data-dens]').forEach(function(b){
+    var on=b.dataset.dens===prefs.dens;
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.classList.toggle('on',on);
+  });
+  catChips.querySelectorAll('.fchip').forEach(function(b){
+    b.classList.toggle('on',b.dataset.c===ca);
+  });
+
+  renderFavs();
+}
+
+function renderFavs(){
+  var l=favList();
+  favGrid.innerHTML = l.length ? l.map(function(r){
+    return '<div class="fav-item">'+
+      '<button class="glyph-btn" type="button" data-copy="'+esc(r.s)+'" '+
+        'title="Copiar '+esc(r.s)+'">'+esc(r.s)+'</button>'+
+      '<span title="'+esc(r.d)+'">'+esc(r.d)+'</span>'+
+      '<button class="icon-btn fav-btn on" type="button" data-fav="'+esc(r.id)+'" '+
+        'aria-label="Remover '+esc(r.d)+' dos favoritos">★</button></div>';
+  }).join('') : '<span class="none">Nenhum favorito ainda — clique na estrela de um símbolo.</span>';
+}
+
+/* ═════ CÓPIA & FAVORITOS ═════ */
+function copyTxt(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext)
+    return navigator.clipboard.writeText(txt);
+  return new Promise(function(res,rej){
+    var ta=document.createElement('textarea');
+    ta.value=txt;ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:-1000px;opacity:0';
+    document.body.appendChild(ta);ta.select();
+    var ok=false;
+    try{ok=document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+    ok?res():rej(new Error('copy-failed'));
+  });
+}
+function marcaUlt(v){
+  document.getElementById('preUlt').textContent=v;
+  var tg=document.getElementById('tgUlt');
+  tg.textContent='Última: '+(v.length>24?v.slice(0,24)+'…':v);
+  tg.className='tag ok plain cmd-ult';
+}
+function bindCopy(root){
+  root.addEventListener('click',function(e){
+    var g=e.target.closest('[data-copy]');
+    if(g){
+      var v=g.dataset.copy,host=g.closest('td,article,.fav-item')||g;
+      copyTxt(v).then(function(){
+        host.classList.add('copied');
+        setTimeout(function(){host.classList.remove('copied');},700);
+        marcaUlt(v);
+        say('Copiado: '+v,'ok');
+      }).catch(function(){
+        say('Não foi possível copiar — selecione manualmente.','err');
+      });
+      return;
+    }
+    var f=e.target.closest('[data-fav]');
+    if(f){
+      var id=f.dataset.fav,add=!favs[id];
+      if(add)favs[id]=1; else delete favs[id];
+      saveFavs();render();
+      say(add?'Adicionado aos favoritos.':'Removido dos favoritos.','ok');
+    }
+  });
+}
+bindCopy(tbody);bindCopy(viewCards);bindCopy(favGrid);
+
+/* ═════ CONTROLES ═════ */
+q.addEventListener('input',render);
+col.addEventListener('change',render);
+cat.addEventListener('change',render);
+catQuick.addEventListener('input',function(){fillCats();fillChips();render();});
+
+document.getElementById('qClear').addEventListener('click',function(){
+  q.value='';render();q.focus();
+});
+document.getElementById('catClear').addEventListener('click',function(){
+  catQuick.value='';fillCats();fillChips();render();catQuick.focus();
+});
+
+catChips.addEventListener('click',function(e){
+  var b=e.target.closest('.fchip'); if(!b)return;
+  cat.value=b.dataset.c;
+  render();
+  if(b.dataset.c!=='all'){
+    var alvo=document.getElementById('cb-'+slug(b.dataset.c));
+    if(alvo)alvo.scrollIntoView({behavior:swReduce?'auto':'smooth',block:'start'});
+  }
+});
+
+document.querySelectorAll('.seg [data-view]').forEach(function(b){
+  b.addEventListener('click',function(){prefs.view=b.dataset.view;savePrefs();render();});
+});
+document.querySelectorAll('.seg [data-dens]').forEach(function(b){
+  b.addEventListener('click',function(){prefs.dens=b.dataset.dens;savePrefs();render();});
+});
+
+function syncCollapse(){
+  fBody.hidden=prefs.collapsed;
+  btnCollapse.textContent=prefs.collapsed?'Expandir':'Recolher';
+  btnCollapse.setAttribute('aria-expanded',prefs.collapsed?'false':'true');
+}
+btnCollapse.addEventListener('click',function(){
+  prefs.collapsed=!prefs.collapsed;savePrefs();syncCollapse();
+});
+
+function bindChk(id,key){
+  var el=document.getElementById(id);
+  el.checked=!!prefs[key];
+  el.addEventListener('change',function(){prefs[key]=el.checked;savePrefs();render();});
+}
+bindChk('tgGroup','group');
+bindChk('tgHl','hl');
+bindChk('ckToast','toast');
+bindChk('ckFn','nofn');
+
+document.getElementById('btnReset').addEventListener('click',function(){
+  q.value='';col.value='all';catQuick.value='';
+  sortC=-1;sortDir=1;
+  document.querySelectorAll('#tbl thead th.sortable').forEach(function(th){
+    th.classList.remove('asc','desc');th.setAttribute('aria-sort','none');
+  });
+  fillCats();fillChips();cat.value='all';
+  render();say('Filtros limpos.','ok');
+});
+
+document.querySelectorAll('#tbl thead th.sortable').forEach(function(th){
+  th.addEventListener('click',function(){
+    var c=+th.dataset.c;
+    if(sortC===c){sortDir=-sortDir;}else{sortC=c;sortDir=1;}
+    document.querySelectorAll('#tbl thead th.sortable').forEach(function(o){
+      o.classList.remove('asc','desc');o.setAttribute('aria-sort','none');
+    });
+    th.classList.add(sortDir===1?'asc':'desc');
+    th.setAttribute('aria-sort',sortDir===1?'ascending':'descending');
+    render();
+  });
+  th.setAttribute('tabindex','0');
+  th.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();th.click();}
+  });
+});
+
+document.getElementById('btnFocus').addEventListener('click',function(){q.focus();q.select();});
+
+document.getElementById('btnCopyAll').addEventListener('click',function(){
+  var list=filtrar();
+  if(!list.length){say('Nada visível para copiar.','err');return;}
+  var txt=list.map(function(r){return r.s;}).join(' ');
+  copyTxt(txt).then(function(){
+    marcaUlt(txt);say(list.length+' símbolos copiados.','ok');
+  }).catch(function(){say('Não foi possível copiar.','err');});
+});
+
+document.getElementById('btnCsv').addEventListener('click',function(){
+  var list=filtrar();
+  if(!list.length){say('Nada visível para exportar.','err');return;}
+  function cell(v){return '"'+String(v).replace(/"/g,'""')+'"';}
+  var linhas=[['Symbol','Descricao','Funcao','Categoria'].map(cell).join(';')];
+  list.forEach(function(r){linhas.push([r.s,r.d,r.f,r.cat].map(cell).join(';'));});
+  var blob=new Blob(['\ufeff'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'}),
+      url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;
+  a.download='simbologias-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},1200);
+  say(list.length+' linhas exportadas.','ok');
+});
+
+document.getElementById('btnFavCopy').addEventListener('click',function(){
+  var l=favList();
+  if(!l.length){say('Nenhum favorito para copiar.','err');return;}
+  var txt=l.map(function(r){return r.s;}).join(' ');
+  copyTxt(txt).then(function(){
+    marcaUlt(txt);say(l.length+' favoritos copiados.','ok');
+  }).catch(function(){say('Não foi possível copiar.','err');});
+});
+document.getElementById('btnFavClear').addEventListener('click',function(){
+  if(!favCount()){say('A lista já está vazia.','err');return;}
+  if(!window.confirm('Remover todos os '+favCount()+' favoritos?'))return;
+  favs={};saveFavs();render();say('Favoritos limpos.','ok');
+});
+
+/* voltar ao topo */
+var topTick=false;
+window.addEventListener('scroll',function(){
+  if(topTick)return; topTick=true;
+  requestAnimationFrame(function(){btnTop.hidden=window.scrollY<520;topTick=false;});
+},{passive:true});
+btnTop.addEventListener('click',function(){
+  window.scrollTo({top:0,behavior:swReduce?'auto':'smooth'});q.focus();
+});
+
+/* atalhos locais · Alt fica reservado ao shell */
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  var alvo=e.target,
+      editando=alvo&&(/^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName)||alvo.isContentEditable);
+  if(e.key==='Escape'&&alvo===q&&q.value){q.value='';render();return;}
+  if(editando)return;
+  if(e.key==='/'||e.key==='f'||e.key==='F'){e.preventDefault();q.focus();q.select();return;}
+  if(e.key==='t'||e.key==='T'){
+    prefs.view=prefs.view==='table'?'cards':'table';savePrefs();render();return;
+  }
+  if(e.key==='g'||e.key==='G'){
+    prefs.group=!prefs.group;
+    document.getElementById('tgGroup').checked=prefs.group;
+    savePrefs();render();
+  }
+});
+
+/* ═════ BOOT ═════ */
+fillCats();
+fillChips();
+syncCollapse();
+render();
+</script>
+</body>
+</html>

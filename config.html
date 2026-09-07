@@ -5,110 +5,143 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Configurações · Souza Workspace</title>
 
+<!-- ANTI-FLASH + DETECÇÃO DE SHELL · resolve followOS antes da primeira pintura -->
+<script>
+(function(){try{
+  var r=document.documentElement,c={};
+  var embed=false;
+  try{ embed = window.parent && window.parent !== window; }catch(e){ embed=true; }
+  if(embed) r.classList.add('embed');
+
+  try{c=JSON.parse(localStorage.getItem('sw.config.v1')||'{}')}catch(e){}
+  if(!('theme' in c)&&!('hc' in c)){
+    c.theme=localStorage.getItem('sw_theme')==='light'?'light':'dark';
+    c.hc=localStorage.getItem('sw_hc')==='1';
+  }
+  var sysLight=!window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var light=(c.followOS?sysLight:c.theme==='light')&&!c.hc;
+  if(light)r.classList.add('light','pre-light');
+  if(c.hc)r.classList.add('hc','pre-hc');
+  if(c.underline)r.classList.add('ul-links');
+  if(c.dens==='compacta')r.classList.add('dens-compact');
+  if(c.font)r.style.fontSize=c.font+'px';
+  r.style.colorScheme=light?'light':'dark';
+}catch(e){}})();
+</script>
+
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
-
-<script>
-(function(){
-  try{
-    var c = JSON.parse(localStorage.getItem("sw.config.v1") || "{}");
-    var r = document.documentElement;
-    if(c.theme === "light") r.classList.add("light","pre-light");
-    if(c.hc) r.classList.add("hc","pre-hc");
-    if(c.font) r.style.fontSize = c.font + "px";
-    document.addEventListener("DOMContentLoaded", function(){
-      ["light","hc"].forEach(function(k){
-        if(r.classList.contains(k)) document.body.classList.add(k);
-      });
-      r.classList.remove("pre-light","pre-hc");
-    });
-  }catch(e){}
-})();
-</script>
-
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config={corePlugins:{preflight:false},theme:{extend:{
-  colors:{
-    ink:'var(--ink)', ink2:'var(--ink-2)', ink3:'var(--ink-3)', ink4:'var(--ink-4)',
-    surf:{1:'var(--surf-1)',2:'var(--surf-2)',3:'var(--surf-3)',4:'var(--surf-4)'},
-    line:{DEFAULT:'var(--line)',2:'var(--line-2)',3:'var(--line-3)'},
-    brand:{900:'var(--brand-900)',800:'var(--brand-800)',700:'var(--brand-700)',
-           600:'var(--brand-600)',500:'var(--brand-500)',400:'var(--brand-400)',
-           300:'var(--brand-300)',200:'var(--brand-200)'}
-  },
-  boxShadow:{e1:'var(--e-1)',e2:'var(--e-2)',e3:'var(--e-3)',e4:'var(--e-4)',
-             ring:'var(--ring)',halo:'var(--halo)'},
-  borderRadius:{xs:'var(--r-xs)',sm:'var(--r-sm)',md:'var(--r-md)',
-                lg:'var(--r-lg)',xl:'var(--r-xl)',pill:'var(--r-pill)'},
-  fontFamily:{sans:'var(--sans)',mono:'var(--mono)'}
-}}};
-</script>
 
 <style>
-/* ══ APENAS ESTRUTURA · cores e tokens vêm do style.css ══ */
+/* ================================================================================
+   CONFIG · LAYOUT v3.1 — apenas tokens de style.css
+   ================================================================================ */
 
-/* ---- shell de duas faixas: config + amostra ---- */
-.cfg-shell{
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:var(--gap,18px);
-  align-items:start;
-}
-@media (min-width:1180px){
-  .cfg-shell{grid-template-columns:minmax(0,1fr) 360px}
-}
-@media (min-width:1700px){
-  .cfg-shell{grid-template-columns:minmax(0,1fr) 420px}
-}
+/* ═══ 0 · MODO EMBUTIDO · uma única navbar, a do shell ═══ */
+html.embed .nav,
+html.embed .nav-toggle,
+html.embed .nav-scrim,
+html.embed .skip{display:none!important}
+html.embed main{padding-left:var(--gut,var(--sp-5))!important;margin-left:0!important;max-width:none}
+html.embed .cfg-bar{bottom:0}
 
-/* ---- grade fluida dos cards ---- */
-.cfg-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
-  gap:var(--gap,18px);
-  align-items:start;
-}
-.cfg-grid > .span-all{grid-column:1/-1}
+.cfg-shell{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap,18px);align-items:start}
+@media(min-width:1180px){.cfg-shell{grid-template-columns:minmax(0,1fr) 360px}}
+@media(min-width:1700px){.cfg-shell{grid-template-columns:minmax(0,1fr) 420px}}
 
-/* ---- aside pegajoso ---- */
-.cfg-aside{display:grid;gap:var(--gap,18px);position:static}
-@media (min-width:1180px){
-  .cfg-aside{position:sticky;top:var(--sp-5,16px)}
-}
+.cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:var(--gap,18px);align-items:start}
+.cfg-grid>.span-all{grid-column:1/-1}
 
-/* ---- numeração das seções ---- */
+.cfg-aside{display:grid;gap:var(--gap,18px);position:static;align-content:start}
+@media(min-width:1180px){.cfg-aside{position:sticky;top:var(--sp-5,16px)}}
+
 .cfg-legend{display:flex;align-items:center;gap:var(--sp-2,8px);min-width:0}
 .cfg-step{
   display:inline-grid;place-items:center;width:20px;height:20px;flex:0 0 20px;
   border-radius:var(--r-xs);font-family:var(--mono);font-size:9.5px;font-weight:800;
-  color:#fff;background:var(--g-brand);box-shadow:var(--e-1)
+  color:#fff;background:var(--g-brand);box-shadow:var(--e-1);
 }
-body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
+html.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
 
-/* ---- pares de campos dentro do card ---- */
 .cfg-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--sp-4,14px)}
 .cfg-opts{display:grid;gap:var(--sp-3,10px)}
 
-/* ---- amostra tipográfica ---- */
 .cfg-sample{font-family:var(--mono);line-height:1.65;margin:0}
 .cfg-sample-lg{font-size:1.35em;font-weight:700;letter-spacing:-.01em;line-height:1.25}
-.cfg-metrics{display:grid;gap:var(--sp-2,8px)}
-.cfg-metrics .row-mini{display:flex;justify-content:space-between;gap:var(--sp-3,10px)}
+.cfg-sample-ui{font-family:var(--sans);font-size:var(--fs-base)}
 
-/* ---- barra de ações fixa ---- */
+.cfg-metrics{display:grid;gap:var(--sp-2,8px)}
+.cfg-metrics .row-mini{display:flex;justify-content:space-between;gap:var(--sp-3,10px);align-items:baseline}
+.cfg-metrics .row-mini b{font-variant-numeric:tabular-nums;text-align:right}
+
 .cfg-bar{
-  position:sticky;bottom:0;z-index:5;
-  display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3,10px);
-  margin-top:var(--gap,18px)
+  position:sticky;bottom:0;z-index:5;margin-top:var(--gap,18px);
+  background:var(--glass);backdrop-filter:var(--blur);
 }
+.cfg-bar .inner{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3,10px);width:100%}
 .cfg-bar .grow{flex:1 1 auto;min-width:0}
+
+.seg button[data-theme]{cursor:pointer}
+.seg button.on{color:var(--ink)}
+
+/* barra de escala de fonte */
+.cfg-range{display:flex;align-items:center;gap:var(--sp-3,10px)}
+.cfg-range input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--brand-500)}
+.cfg-range output{
+  font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ink-2);
+  font-variant-numeric:tabular-nums;min-width:5.5ch;text-align:right;
+}
+
+/* atalhos */
+.cfg-keys{display:grid;gap:6px}
+.cfg-keys .kr{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);font-size:11.5px;color:var(--ink-3)}
+.cfg-keys .kr kbd{flex:0 0 auto}
+
+.cfg-io{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* densidade compacta · tokens globais */
+html.dens-compact{--gap:10px;--sp-4:12px;--sp-5:14px;--sp-6:18px}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:26px;translate:-50% 20px;z-index:9999;
+  padding:11px 20px;opacity:0;pointer-events:none;max-width:min(90vw,520px);text-align:center;
+  font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;
+  color:var(--ink);background:var(--glass);backdrop-filter:var(--blur);
+  border:1px solid var(--line-2);border-radius:var(--r-pill);box-shadow:var(--e-3);
+  transition:opacity var(--t-base),translate var(--t-base);
+}
+#toast.show{opacity:1;translate:-50% 0}
+#toast.ok{border-color:var(--ok);color:var(--ok-ink)}
+#toast.err{border-color:var(--err);color:var(--err-ink)}
+
+/* entrada animada · motor interno */
+body.aos-ready [data-aos]{opacity:0;
+  transition:opacity 700ms cubic-bezier(.22,.61,.36,1) var(--aos-delay,0ms),
+             transform 700ms cubic-bezier(.22,.61,.36,1) var(--aos-delay,0ms)}
+body.aos-ready [data-aos="reveal-up"],
+body.aos-ready [data-aos="fade-up"],
+body.aos-ready [data-aos="text-up"]{transform:translateY(18px)}
+body.aos-ready [data-aos="reveal-right"],
+body.aos-ready [data-aos="fade-right"]{transform:translateX(-18px)}
+body.aos-ready [data-aos="reveal-left"]{transform:translateX(18px)}
+body.aos-ready [data-aos].aos-in{opacity:1;transform:none}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  body.aos-ready [data-aos]{opacity:1;transform:none}
+}
+@media print{
+  .nav,.nav-toggle,.nav-scrim,.cfg-bar,#toast{display:none!important}
+  main{padding:0!important}.cfg-shell{grid-template-columns:1fr}
+}
 </style>
 </head>
-<body class="antialiased">
+<body>
 
 <a class="skip" href="#main">Ir para o conteúdo</a>
 <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+<div class="nav-scrim" id="navScrim" hidden></div>
 
 <nav class="nav" id="nav" aria-label="Navegação principal">
   <div class="brand" data-aos="reveal-right">
@@ -165,8 +198,6 @@ body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
   </header>
 
   <div class="cfg-shell">
-
-    <!-- ══════════ COLUNA DE AJUSTES ══════════ -->
     <div>
       <div class="cfg-grid">
 
@@ -184,7 +215,7 @@ body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
                 <button type="button" data-theme="light" aria-pressed="false">Claro</button>
                 <button type="button" data-theme="hc"    aria-pressed="false">Contraste</button>
               </div>
-              <span class="f-help">Aplicado no clique, sem recarregar a página.</span>
+              <span class="f-help">Aplicado no clique. Escolher Escuro/Claro desliga o modo automático.</span>
             </div>
 
             <div class="cfg-opts">
@@ -202,7 +233,7 @@ body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
               </label>
             </div>
 
-            <span class="hint">O modo <b>Contraste</b> força <b>body.hc</b>: remove sombras, halos e gradientes.</span>
+            <span class="hint">O modo <b>Contraste</b> força <b>html.hc</b>: remove sombras, halos e gradientes.</span>
           </div>
         </section>
 
@@ -213,15 +244,24 @@ body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
             <span class="status" id="fFonteBadge">—</span>
           </div>
           <div class="card-body">
+            <div class="field">
+              <label for="cfgRange">Tamanho da fonte base</label>
+              <div class="cfg-range">
+                <input type="range" id="cfgRange" min="12" max="20" step="0.5" value="13.5"
+                       aria-describedby="fontHelp">
+                <output id="cfgOut" for="cfgRange">13,5 px</output>
+              </div>
+              <span class="f-help" id="fontHelp">Intervalo 12–20 px · padrão 13,5 px.</span>
+            </div>
+
             <div class="cfg-pair">
               <div class="field">
-                <label for="cfgFont">Tamanho da fonte base</label>
+                <label for="cfgFont">Valor exato</label>
                 <div class="input-group">
                   <input type="number" id="cfgFont" min="12" max="20" step="0.5" value="13.5"
-                         aria-describedby="errFont">
-                  <select id="cfgFontUnit" disabled><option>px</option></select>
+                         inputmode="decimal" aria-describedby="errFont">
+                  <select id="cfgFontUnit" disabled aria-label="Unidade"><option>px</option></select>
                 </div>
-                <span class="f-help">Intervalo 12–20 px · padrão 13,5 px.</span>
                 <span class="f-err" id="errFont" hidden>Fora do intervalo permitido (12–20).</span>
               </div>
               <div class="field">
@@ -234,6 +274,7 @@ body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
                 <span class="f-help">Passo de 0,5 px por clique.</span>
               </div>
             </div>
+
             <span class="hint">Altera <b>font-size</b> da raiz — toda a escala <b>rem</b> acompanha.</span>
           </div>
         </section>
@@ -259,7 +300,7 @@ body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
                   <span>mais conteúdo visível por tela</span></span>
               </label>
             </div>
-            <span class="hint">Reescreve <b>--gap</b> e a escala <b>--sp-4/5/6</b>.</span>
+            <span class="hint">Reescreve <b>--gap</b> e a escala <b>--sp-4/5/6</b> em <b>html.dens-compact</b>.</span>
           </div>
         </section>
 
@@ -289,23 +330,54 @@ body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
                 <span class="info"><strong>Sincronizar abas</strong>
                   <span>replica os ajustes em tempo real</span></span>
               </label>
+              <label class="opt">
+                <input type="checkbox" id="cfgAnim" checked>
+                <span class="ck"></span>
+                <span class="info"><strong>Animações de entrada</strong>
+                  <span>desligue para uma interface totalmente estática</span></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5 · DADOS LOCAIS -->
+        <section class="card flush edge spot span-all" data-aos="reveal-up" data-aos-delay="220">
+          <div class="card-head">
+            <h3><span class="cfg-legend"><span class="cfg-step">5</span> Dados locais</span></h3>
+            <span class="status" id="fUsoBadge">—</span>
+          </div>
+          <div class="card-body">
+            <p class="readable" style="margin:0">
+              Tudo fica neste navegador. Limpar os dados do site, usar janela privada ou trocar
+              de máquina apaga as preferências e os chamados registrados — exporte um arquivo
+              antes de qualquer manutenção.
+            </p>
+            <div class="cfg-io">
+              <button class="btn subtle" type="button" id="btnExport">Exportar preferências</button>
+              <button class="btn subtle" type="button" id="btnImport">Importar arquivo</button>
+              <input type="file" id="fileImport" accept="application/json,.json" class="vh" tabindex="-1">
+            </div>
+            <div class="cfg-metrics" style="margin-top:var(--sp-3)">
+              <div class="row-mini"><span>Preferências</span><b id="uPref">—</b></div>
+              <div class="row-mini"><span>Chamados de BUG</span><b id="uBugs">—</b></div>
+              <div class="row-mini"><span>Total estimado</span><b id="uTotal">—</b></div>
             </div>
           </div>
         </section>
 
       </div>
 
-      <!-- AÇÕES · sempre visíveis -->
-      <div class="card flush edge cfg-bar" data-aos="fade-up" data-aos-delay="220">
-        <div class="card-body cfg-bar" style="width:100%">
-          <span class="hint grow">Gravação <b>automática</b> · último salvamento <b id="barWhen">—</b></span>
-          <button class="btn subtle" type="button" id="btnUndo">Descartar mudanças</button>
-          <button class="btn danger" type="button" id="btnReset">Restaurar padrões</button>
+      <div class="card flush edge cfg-bar" data-aos="fade-up" data-aos-delay="260">
+        <div class="card-body">
+          <div class="inner">
+            <span class="hint grow">Gravação <b>automática</b> · último salvamento <b id="barWhen">—</b></span>
+            <button class="btn subtle" type="button" id="btnUndo">Descartar mudanças</button>
+            <button class="btn danger"  type="button" id="btnReset">Restaurar padrões</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- ══════════ AMOSTRA AO VIVO ══════════ -->
     <aside class="cfg-aside" aria-label="Amostra das preferências">
       <section class="card flush edge spot" data-aos="reveal-left" data-aos-delay="120">
         <div class="card-head">
@@ -318,9 +390,14 @@ body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
             Σ 0123456789 — corpo de texto renderizado com a fonte base atual.
             Ajuste o tamanho ao lado e veja o reflexo imediato aqui.
           </p>
-          <div class="cluster">
+          <p class="cfg-sample-ui readable" style="margin:var(--sp-3) 0 0">
+            Texto de interface na fonte do sistema, para comparar leitura corrida
+            com a monoespaçada acima.
+          </p>
+          <div class="cluster" style="margin-top:var(--sp-3)">
             <span class="status">Σ ∴ ⌀ ±</span>
             <a href="#main">link de exemplo</a>
+            <button class="mini" type="button">botão</button>
           </div>
         </div>
       </section>
@@ -328,11 +405,26 @@ body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
       <section class="card flush edge spot" data-aos="reveal-left" data-aos-delay="180">
         <div class="card-head"><h3>Estado</h3></div>
         <div class="card-body cfg-metrics">
+          <div class="row-mini"><span>Contexto</span><b id="mEmbed">—</b></div>
           <div class="row-mini"><span>Tema</span><b id="mTheme">—</b></div>
           <div class="row-mini"><span>Fonte base</span><b id="mFont">—</b></div>
           <div class="row-mini"><span>Densidade</span><b id="mDens">—</b></div>
           <div class="row-mini"><span>Sincronia</span><b id="mSync">—</b></div>
+          <div class="row-mini"><span>Animações</span><b id="mAnim">—</b></div>
+          <div class="row-mini"><span>Movimento reduzido</span><b id="mRM">—</b></div>
           <span class="hint">Somente leitura · derivado das opções ativas.</span>
+        </div>
+      </section>
+
+      <section class="card flush edge" data-aos="reveal-left" data-aos-delay="240">
+        <div class="card-head"><h3>Atalhos</h3></div>
+        <div class="card-body cfg-keys">
+          <div class="kr"><span>Alternar tema</span><kbd>T</kbd></div>
+          <div class="kr"><span>Aumentar fonte</span><kbd>+</kbd></div>
+          <div class="kr"><span>Diminuir fonte</span><kbd>−</kbd></div>
+          <div class="kr"><span>Fonte padrão</span><kbd>0</kbd></div>
+          <div class="kr"><span>Alternar densidade</span><kbd>D</kbd></div>
+          <div class="kr"><span>Fechar menu</span><kbd>Esc</kbd></div>
         </div>
       </section>
     </aside>
@@ -342,233 +434,399 @@ body.hc .cfg-step{background:#000;color:#ff0;border:1px solid #fff}
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
 <script>
 (function(){
-  "use strict";
+"use strict";
 
-  var KEY = "sw.config.v1";
-  var FIXED = { anim:true, grid:true, spot:true };
+/* ═════════════ 0 · CONTEXTO · dentro do shell? ═════════════ */
+var SW_EMBED = document.documentElement.classList.contains('embed');
+if(SW_EMBED){
+  ['nav','navToggle','navScrim'].forEach(function(id){
+    var n=document.getElementById(id); if(n)n.remove();
+  });
+  var _sk=document.querySelector('.skip'); if(_sk)_sk.remove();
+}
+function swGo(file){
+  try{ if(SW_EMBED && window.parent.SW && window.parent.SW.go){ window.parent.SW.go(file); return; } }catch(e){}
+  location.href=file;
+}
 
-  var DEFAULTS = {
-    theme:"dark", hc:false, followOS:false, underline:false,
-    dens:"confortavel", font:13.5,
-    anim:true, grid:true, spot:true,
-    confirm:true, autosave:true, syncTabs:true, toastOn:true,
-    when:null
-  };
-  var TRACK = ["sw.config.v1","sw_theme","sw_hc"];
+/* ═════════════ 1 · ESTADO ═════════════ */
+var KEY='sw.config.v1', BUGKEY='sw.bugs.v1';
+var DEFAULTS={
+  theme:'dark', hc:false, followOS:false, underline:false,
+  dens:'confortavel', font:13.5,
+  anim:true, confirm:true, syncTabs:true, toastOn:true,
+  when:null
+};
+var LIM={min:12,max:20,std:13.5};
 
-  var mqDark = window.matchMedia("(prefers-color-scheme: dark)");
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var el  = function(id){ return document.getElementById(id); };
-  var on  = function(id, ev, fn){ var n = el(id); if(n) n.addEventListener(ev, fn); };
-  var txt = function(id, v){ var n = el(id); if(n) n.textContent = v; };
+var mqDark=window.matchMedia('(prefers-color-scheme: dark)');
+var mqRM=window.matchMedia('(prefers-reduced-motion: reduce)');
+var el=function(id){return document.getElementById(id);};
+var on=function(id,ev,fn){var n=el(id);if(n)n.addEventListener(ev,fn);};
+var txt=function(id,v){var n=el(id);if(n)n.textContent=v;};
+var nPx=function(v){return String(v).replace('.',',')+' px';};
 
-  var cfg = load(), snapshot = JSON.stringify(cfg);
-
-  function load(){
-    var c;
+function load(){
+  var c;
+  try{
+    var raw=localStorage.getItem(KEY);
+    c=raw?Object.assign({},DEFAULTS,JSON.parse(raw)):Object.assign({},DEFAULTS);
+  }catch(e){c=Object.assign({},DEFAULTS);}
+  if(!('theme' in c)||c.theme===undefined){
     try{
-      var raw = localStorage.getItem(KEY);
-      c = raw ? Object.assign({}, DEFAULTS, JSON.parse(raw)) : Object.assign({}, DEFAULTS);
-    }catch(e){ c = Object.assign({}, DEFAULTS); }
-    return Object.assign(c, FIXED);
-  }
-  function persist(){
-    Object.assign(cfg, FIXED);
-    cfg.when = new Date().toISOString();
-    try{
-      localStorage.setItem(KEY, JSON.stringify(cfg));
-      localStorage.setItem("sw_theme", effectiveTheme() === "light" ? "light" : "dark");
-      localStorage.setItem("sw_hc", cfg.hc ? "1" : "0");
+      c.theme=localStorage.getItem('sw_theme')==='light'?'light':'dark';
+      c.hc=localStorage.getItem('sw_hc')==='1';
     }catch(e){}
-    snapshot = JSON.stringify(cfg);
-    stampWhen();
   }
-  function stampWhen(){
-    if(!cfg.when){ txt("barWhen","—"); return; }
-    try{ txt("barWhen", new Date(cfg.when).toLocaleString("pt-BR")); }
-    catch(e){ txt("barWhen","—"); }
+  c.font=clampFont(c.font);
+  if(c.dens!=='compacta')c.dens='confortavel';
+  if(c.theme!=='light')c.theme='dark';
+  return c;
+}
+function clampFont(v){
+  var f=parseFloat(v);
+  if(isNaN(f))return LIM.std;
+  return Math.min(LIM.max,Math.max(LIM.min,Math.round(f*2)/2));
+}
+
+var cfg=load(), snapshot=JSON.stringify(cfg);
+
+/* ═════════════ 2 · PERSISTÊNCIA ═════════════ */
+function announce(){
+  var msg={type:'sw:theme',light:effective()==='light'&&!cfg.hc,hc:!!cfg.hc,font:cfg.font,dens:cfg.dens};
+  try{if(window.parent&&window.parent!==window)window.parent.postMessage(msg,'*');}catch(e){}
+  try{window.postMessage(msg,'*');}catch(e){}
+}
+function persist(){
+  cfg.when=new Date().toISOString();
+  try{
+    localStorage.setItem(KEY,JSON.stringify(cfg));
+    localStorage.removeItem('sw_theme');
+    localStorage.removeItem('sw_hc');
+  }catch(e){toast('Não foi possível gravar as preferências','err');}
+  snapshot=JSON.stringify(cfg);
+  stampWhen();uso();announce();
+}
+function stampWhen(){
+  if(!cfg.when)return txt('barWhen','—');
+  try{txt('barWhen',new Date(cfg.when).toLocaleString('pt-BR'));}
+  catch(e){txt('barWhen','—');}
+}
+
+/* ═════════════ 3 · APLICAÇÃO ═════════════ */
+function effective(){
+  if(cfg.followOS)return mqDark.matches?'dark':'light';
+  return cfg.theme;
+}
+var themingT=null;
+function apply(anim){
+  var r=document.documentElement,b=document.body;
+  var light=effective()==='light'&&!cfg.hc;
+
+  if(anim&&!mqRM.matches){
+    r.classList.add('theming');
+    clearTimeout(themingT);
+    themingT=setTimeout(function(){r.classList.remove('theming');},260);
   }
 
-  function initAOS(){
-    if(typeof AOS === "undefined") return;
-    AOS.init({duration:700, easing:"ease-out-cubic", offset:60, delay:0, once:true, mirror:false,
-      disable:function(){ return reduce; }});
-  }
-  function refreshAOS(){ if(typeof AOS !== "undefined") AOS.refreshHard(); }
+  r.classList.toggle('light',light);      b.classList.toggle('light',light);
+  r.classList.toggle('hc',!!cfg.hc);      b.classList.toggle('hc',!!cfg.hc);
+  r.classList.toggle('ul-links',!!cfg.underline);
+  b.classList.toggle('ul-links',!!cfg.underline);
+  r.classList.toggle('dens-compact',cfg.dens==='compacta');
+  r.style.colorScheme=light?'light':'dark';
+  r.style.fontSize=cfg.font+'px';
+  r.classList.remove('pre-light','pre-hc');
 
-  document.addEventListener("pointermove", function(e){
-    if(reduce) return;
-    var n = e.target.closest(".spot"); if(!n) return;
-    var r = n.getBoundingClientRect();
-    n.style.setProperty("--mx", (e.clientX - r.left) + "px");
-    n.style.setProperty("--my", (e.clientY - r.top) + "px");
-  }, {passive:true});
+  var label=cfg.hc?'Alto contraste':(light?'Claro':'Escuro');
+  if(cfg.followOS&&!cfg.hc)label+=' · auto';
+  var dens=cfg.dens==='compacta'?'Compacta':'Confortável';
 
-  function effectiveTheme(){
-    if(cfg.followOS) return mqDark.matches ? "dark" : "light";
-    return cfg.theme;
-  }
+  txt('footTheme',label);
+  txt('fTemaBadge',label);
+  txt('fFonteBadge',nPx(cfg.font));
+  txt('fDensBadge',dens);
+  txt('hTheme','tema · '+label);
+  txt('hFont','fonte · '+nPx(cfg.font));
+  txt('hDens','densidade · '+dens);
+  txt('mEmbed',SW_EMBED?'dentro do shell':'página isolada');
+  txt('mTheme',label);
+  txt('mFont',nPx(cfg.font));
+  txt('mDens',dens);
+  txt('mSync',cfg.syncTabs?'ativa':'desligada');
+  txt('mAnim',cfg.anim?'ativas':'desligadas');
+  txt('mRM',mqRM.matches?'solicitado pelo sistema':'não');
 
-  function apply(){
-    var b = document.body, r = document.documentElement;
-    var light = effectiveTheme() === "light";
+  document.querySelectorAll('.seg [data-theme]').forEach(function(btn){
+    var v=btn.dataset.theme;
+    var active=v==='hc'?!!cfg.hc:(!cfg.hc&&v===effective());
+    btn.setAttribute('aria-pressed',active?'true':'false');
+    btn.classList.toggle('on',active);
+    btn.disabled=false;
+  });
+}
 
-    b.classList.toggle("light", light);
-    b.classList.toggle("hc", !!cfg.hc);
-    r.classList.toggle("light", light);
-    r.classList.toggle("hc", !!cfg.hc);
-    r.style.colorScheme = (light && !cfg.hc) ? "light" : "dark";
-    b.classList.toggle("ul-links", !!cfg.underline);
+/* ═════════════ 4 · FORMULÁRIO ═════════════ */
+function fill(){
+  el('cfgFont').value=cfg.font;
+  el('cfgRange').value=cfg.font;
+  el('cfgOut').textContent=nPx(cfg.font);
+  el('cfgFollowOS').checked=!!cfg.followOS;
+  el('cfgUnderline').checked=!!cfg.underline;
+  el('cfgToast').checked=!!cfg.toastOn;
+  el('cfgConfirm').checked=!!cfg.confirm;
+  el('cfgSync').checked=!!cfg.syncTabs;
+  el('cfgAnim').checked=!!cfg.anim;
+  el('errFont').hidden=true;
+  var rd=document.querySelector('input[name="dens"][value="'+cfg.dens+'"]');
+  if(rd)rd.checked=true;
+  stampWhen();uso();
+}
+function setFont(v,fromInput){
+  cfg.font=clampFont(v);
+  el('cfgRange').value=cfg.font;
+  el('cfgOut').textContent=nPx(cfg.font);
+  if(!fromInput)el('cfgFont').value=cfg.font;
+  el('errFont').hidden=true;
+  apply();persist();
+}
 
-    r.style.fontSize = cfg.font + "px";
+var tid;
+function toast(msg,kind){
+  if(!cfg.toastOn&&kind!=='err')return;
+  var t=el('toast');if(!t)return;
+  t.textContent=msg;
+  t.className='show'+(kind?' '+kind:'');
+  clearTimeout(tid);
+  tid=setTimeout(function(){t.className='';},2800);
+}
 
-    if(cfg.dens === "compacta"){
-      b.style.setProperty("--gap","10px");
-      b.style.setProperty("--sp-4","12px");
-      b.style.setProperty("--sp-5","14px");
-      b.style.setProperty("--sp-6","18px");
-    }else{
-      ["--gap","--sp-4","--sp-5","--sp-6"].forEach(function(k){ b.style.removeProperty(k); });
+/* ═════════════ 5 · TEMA ═════════════ */
+document.querySelectorAll('.seg [data-theme]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var v=btn.dataset.theme;
+    if(v==='hc'){cfg.hc=!cfg.hc;}
+    else{
+      cfg.hc=false;cfg.theme=v;
+      if(cfg.followOS){cfg.followOS=false;el('cfgFollowOS').checked=false;}
     }
+    apply(true);persist();
+    toast('Tema: '+(cfg.hc?'alto contraste':(effective()==='light'?'claro':'escuro')));
+  });
+});
+on('cfgFollowOS','change',function(e){
+  cfg.followOS=e.target.checked;
+  if(cfg.followOS){cfg.hc=false;cfg.theme=mqDark.matches?'dark':'light';}
+  apply(true);persist();
+  toast(cfg.followOS?'Seguindo o tema do sistema':'Tema fixado manualmente');
+});
+if(mqDark.addEventListener)mqDark.addEventListener('change',function(){
+  if(!cfg.followOS)return;
+  cfg.theme=mqDark.matches?'dark':'light';apply(true);persist();
+});
+on('cfgUnderline','change',function(e){
+  cfg.underline=e.target.checked;apply();persist();
+  toast(cfg.underline?'Links sublinhados':'Sublinhado removido');
+});
 
-    var label = cfg.hc ? "Alto contraste" : (light ? "Claro" : "Escuro");
-    if(cfg.followOS && !cfg.hc) label += " · auto";
-    var dens = cfg.dens === "compacta" ? "Compacta" : "Confortável";
+/* ═════════════ 6 · TIPOGRAFIA ═════════════ */
+on('cfgRange','input',function(e){setFont(e.target.value);});
+on('cfgFont','input',function(e){
+  var f=parseFloat(e.target.value);
+  var bad=isNaN(f)||f<LIM.min||f>LIM.max;
+  el('errFont').hidden=!bad;
+  if(bad)return;
+  setFont(f,true);
+});
+on('cfgFont','blur',function(){
+  el('cfgFont').value=cfg.font;el('errFont').hidden=true;
+});
+document.querySelectorAll('[data-font]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var v=b.dataset.font;
+    setFont(v==='reset'?LIM.std:cfg.font+parseFloat(v));
+  });
+});
 
-    txt("footTheme", label);
-    txt("fTemaBadge", label);
-    txt("fFonteBadge", cfg.font + " px");
-    txt("fDensBadge", dens);
-    txt("hTheme", "tema · " + label);
-    txt("hFont",  "fonte · " + cfg.font + " px");
-    txt("hDens",  "densidade · " + dens);
-    txt("mTheme", label);
-    txt("mFont",  cfg.font + " px");
-    txt("mDens",  dens);
-    txt("mSync",  cfg.syncTabs ? "ativa" : "desligada");
+/* ═════════════ 7 · DENSIDADE E COMPORTAMENTO ═════════════ */
+document.querySelectorAll('input[name="dens"]').forEach(function(r){
+  r.addEventListener('change',function(){
+    cfg.dens=r.value;apply();persist();
+    toast('Densidade: '+(cfg.dens==='compacta'?'compacta':'confortável'));
+  });
+});
+on('cfgToast','change',function(e){
+  cfg.toastOn=e.target.checked;persist();
+  if(cfg.toastOn)toast('Avisos ativados');
+});
+on('cfgConfirm','change',function(e){cfg.confirm=e.target.checked;persist();});
+on('cfgSync','change',function(e){cfg.syncTabs=e.target.checked;apply();persist();});
+on('cfgAnim','change',function(e){
+  cfg.anim=e.target.checked;persist();apply();
+  document.body.classList.toggle('aos-ready',cfg.anim&&!mqRM.matches);
+  if(!cfg.anim)document.querySelectorAll('[data-aos]').forEach(function(n){n.classList.add('aos-in');});
+  toast(cfg.anim?'Animações ativadas':'Animações desligadas');
+});
 
-    document.querySelectorAll(".seg [data-theme]").forEach(function(btn){
-      var v = btn.dataset.theme;
-      var active = cfg.hc ? v === "hc" : (v === effectiveTheme());
-      btn.setAttribute("aria-pressed", active ? "true" : "false");
-      btn.classList.toggle("on", active);
-      btn.disabled = (cfg.followOS && v !== "hc");
-    });
+/* ═════════════ 8 · USO DE ARMAZENAMENTO ═════════════ */
+function bytes(n){
+  if(n<1024)return n+' B';
+  if(n<1048576)return (n/1024).toFixed(1).replace('.',',')+' KB';
+  return (n/1048576).toFixed(2).replace('.',',')+' MB';
+}
+function uso(){
+  var p=0,g=0,nb=0;
+  try{
+    p=(localStorage.getItem(KEY)||'').length*2;
+    var raw=localStorage.getItem(BUGKEY)||'[]';
+    g=raw.length*2;
+    try{nb=(JSON.parse(raw)||[]).length;}catch(e){nb=0;}
+  }catch(e){}
+  txt('uPref',bytes(p));
+  txt('uBugs',nb+' registro(s) · '+bytes(g));
+  txt('uTotal',bytes(p+g));
+  txt('fUsoBadge',bytes(p+g));
+}
+
+/* ═════════════ 9 · IMPORTAR / EXPORTAR ═════════════ */
+on('btnExport','click',function(){
+  var pacote={versao:1,gerado:new Date().toISOString(),config:cfg};
+  var blob=new Blob([JSON.stringify(pacote,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='sw-preferencias-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+  toast('Arquivo gerado','ok');
+});
+on('btnImport','click',function(){el('fileImport').click();});
+on('fileImport','change',function(e){
+  var f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var o=JSON.parse(fr.result);
+      var novo=o&&o.config?o.config:o;
+      if(!novo||typeof novo!=='object')throw new Error('formato');
+      cfg=Object.assign({},DEFAULTS,novo);
+      cfg.font=clampFont(cfg.font);
+      if(cfg.dens!=='compacta')cfg.dens='confortavel';
+      if(cfg.theme!=='light')cfg.theme='dark';
+      fill();apply(true);persist();
+      toast('Preferências importadas','ok');
+    }catch(err){
+      toast('Arquivo inválido','err');
+    }
+    e.target.value='';
+  };
+  fr.onerror=function(){toast('Falha ao ler o arquivo','err');e.target.value='';};
+  fr.readAsText(f);
+});
+
+/* ═════════════ 10 · DESCARTAR / RESTAURAR ═════════════ */
+on('btnUndo','click',function(){
+  cfg=Object.assign({},DEFAULTS,JSON.parse(snapshot));
+  fill();apply(true);announce();
+  toast('Mudanças descartadas');
+});
+on('btnReset','click',function(){
+  if(cfg.confirm&&!window.confirm('Restaurar todas as preferências padrão deste navegador?\n\nOs chamados de BUG não são afetados.'))return;
+  cfg=Object.assign({},DEFAULTS);
+  fill();apply(true);persist();
+  document.body.classList.add('aos-ready');
+  toast('Padrões restaurados','ok');
+});
+
+/* ═════════════ 11 · SINCRONIA ENTRE ABAS ═════════════ */
+window.addEventListener('storage',function(e){
+  if(e.key!==KEY&&e.key!==null&&e.key!==BUGKEY)return;
+  if(e.key===BUGKEY)return uso();
+  if(!cfg.syncTabs)return;
+  cfg=load();fill();apply(true);
+});
+
+/* ═════════════ 12 · NAV MOBILE (só fora do shell) ═════════════ */
+var nav=el('nav'),navToggle=el('navToggle'),navScrim=el('navScrim');
+function navSet(open){
+  if(!nav||!navToggle)return;
+  nav.classList.toggle('open',open);
+  navToggle.setAttribute('aria-expanded',open?'true':'false');
+  navToggle.textContent=open?'✕':'☰';
+  if(navScrim)navScrim.hidden=!open;
+}
+if(!SW_EMBED&&nav&&navToggle){
+  navToggle.addEventListener('click',function(){navSet(!nav.classList.contains('open'));});
+  if(navScrim)navScrim.addEventListener('click',function(){navSet(false);});
+  nav.addEventListener('click',function(e){
+    if(e.target.closest('a')&&window.innerWidth<=860)navSet(false);
+  });
+}
+
+/* ═════════════ 13 · SPOTLIGHT ═════════════ */
+document.addEventListener('pointermove',function(e){
+  if(mqRM.matches)return;
+  var n=e.target.closest&&e.target.closest('.spot');if(!n)return;
+  var r=n.getBoundingClientRect();
+  n.style.setProperty('--mx',(e.clientX-r.left)+'px');
+  n.style.setProperty('--my',(e.clientY-r.top)+'px');
+},{passive:true});
+
+/* ═════════════ 14 · ATALHOS ═════════════ */
+document.addEventListener('keydown',function(e){
+  var t=e.target,typing=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);
+  if(e.key==='Escape'){navSet(false);if(typing)t.blur();return;}
+  if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
+
+  var k=e.key.toLowerCase();
+  if(k==='t'){
+    e.preventDefault();
+    var alvo=cfg.hc?'dark':(effective()==='light'?'hc':'light');
+    var bt=document.querySelector('.seg [data-theme="'+alvo+'"]');
+    if(bt)bt.click();
   }
-
-  function fill(){
-    el("cfgFont").value = cfg.font;
-    el("cfgFollowOS").checked  = !!cfg.followOS;
-    el("cfgUnderline").checked = !!cfg.underline;
-    el("cfgToast").checked     = !!cfg.toastOn;
-    el("cfgConfirm").checked   = !!cfg.confirm;
-    el("cfgSync").checked      = !!cfg.syncTabs;
-    var rd = document.querySelector('input[name="dens"][value="' + cfg.dens + '"]');
-    if(rd) rd.checked = true;
-    stampWhen();
+  else if(e.key==='+'||e.key==='='){e.preventDefault();setFont(cfg.font+0.5);}
+  else if(e.key==='-'||e.key==='_'){e.preventDefault();setFont(cfg.font-0.5);}
+  else if(e.key==='0'){e.preventDefault();setFont(LIM.std);}
+  else if(k==='d'){
+    e.preventDefault();
+    var novo=cfg.dens==='compacta'?'confortavel':'compacta';
+    var rd=document.querySelector('input[name="dens"][value="'+novo+'"]');
+    if(rd)rd.click();
   }
-  function validaFonte(){
-    var f = parseFloat(el("cfgFont").value);
-    var bad = isNaN(f) || f < 12 || f > 20;
-    el("errFont").hidden = !bad;
-    return bad ? null : f;
+});
+
+/* ═════════════ 15 · ENTRADA ANIMADA ═════════════ */
+function aosInit(){
+  var itens=document.querySelectorAll('[data-aos]');
+  itens.forEach(function(el2){
+    var d=parseInt(el2.getAttribute('data-aos-delay'),10)||0;
+    el2.style.setProperty('--aos-delay',d+'ms');
+  });
+  if(!cfg.anim||mqRM.matches||!('IntersectionObserver' in window)){
+    itens.forEach(function(el2){el2.classList.add('aos-in');});
+    if(cfg.anim&&!mqRM.matches)document.body.classList.add('aos-ready');
+    return;
   }
-
-  var tid;
-  function toast(msg, kind){
-    if(!cfg.toastOn) return;
-    var t = el("toast"); if(!t) return;
-    t.textContent = msg;
-    t.className = "show" + (kind ? " " + kind : "");
-    clearTimeout(tid);
-    tid = setTimeout(function(){ t.className = ""; }, 2800);
-  }
-
-  document.querySelectorAll(".seg [data-theme]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var v = btn.dataset.theme;
-      if(v === "hc"){ cfg.hc = !cfg.hc; }
-      else { cfg.hc = false; cfg.theme = v; }
-      apply(); persist();
-      toast("Tema: " + (cfg.hc ? "alto contraste"
-            : effectiveTheme() === "light" ? "claro" : "escuro"));
+  document.body.classList.add('aos-ready');
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(en.isIntersecting){en.target.classList.add('aos-in');io.unobserve(en.target);}
     });
-  });
+  },{rootMargin:'0px 0px -8% 0px',threshold:.1});
+  itens.forEach(function(el2){io.observe(el2);});
+}
 
-  on("cfgFollowOS","change",function(e){
-    cfg.followOS = e.target.checked;
-    if(cfg.followOS) cfg.theme = mqDark.matches ? "dark" : "light";
-    apply(); persist();
-    toast(cfg.followOS ? "Seguindo o tema do sistema." : "Tema fixado manualmente.");
-  });
-  if(mqDark.addEventListener) mqDark.addEventListener("change", function(){
-    if(cfg.followOS){ cfg.theme = mqDark.matches ? "dark" : "light"; apply(); persist(); }
-  });
+/* ═════════════ 16 · BOOT ═════════════ */
+fill();
+apply(false);
+announce();
+aosInit();
+if(mqRM.addEventListener)mqRM.addEventListener('change',function(){apply();});
 
-  on("cfgUnderline","change",function(e){
-    cfg.underline = e.target.checked; apply(); persist();
-  });
-
-  document.querySelectorAll("[data-font]").forEach(function(b){
-    b.addEventListener("click", function(){
-      var v = b.dataset.font;
-      cfg.font = (v === "reset") ? 13.5
-               : Math.min(20, Math.max(12, cfg.font + parseFloat(v)));
-      el("cfgFont").value = cfg.font;
-      el("errFont").hidden = true;
-      apply(); persist();
-    });
-  });
-  on("cfgFont","input",function(){
-    var f = validaFonte(); if(f === null) return;
-    cfg.font = f; apply(); persist();
-  });
-
-  document.querySelectorAll('input[name="dens"]').forEach(function(r){
-    r.addEventListener("change", function(){
-      cfg.dens = r.value; apply(); persist(); refreshAOS();
-      toast("Densidade: " + (cfg.dens === "compacta" ? "compacta" : "confortável"));
-    });
-  });
-
-  on("cfgToast","change",function(e){
-    cfg.toastOn = e.target.checked; persist();
-    if(cfg.toastOn) toast("Avisos ativados.");
-  });
-  on("cfgConfirm","change",function(e){ cfg.confirm = e.target.checked; persist(); });
-  on("cfgSync","change",function(e){ cfg.syncTabs = e.target.checked; apply(); persist(); });
-
-  on("btnUndo","click",function(){
-    cfg = Object.assign({}, DEFAULTS, JSON.parse(snapshot), FIXED);
-    fill(); apply(); refreshAOS();
-    toast("Mudanças descartadas.");
-  });
-
-  on("btnReset","click",function(){
-    if(cfg.confirm && !window.confirm("Restaurar todas as preferências padrão deste navegador?")) return;
-    cfg = Object.assign({}, DEFAULTS, FIXED);
-    fill(); apply(); persist(); refreshAOS();
-    toast("Padrões restaurados.", "ok");
-  });
-
-  window.addEventListener("storage", function(e){
-    if(!cfg.syncTabs) return;
-    if(TRACK.indexOf(e.key) === -1) return;
-    cfg = load(); fill(); apply(); refreshAOS();
-  });
-
-  on("navToggle","click",function(){
-    var open = el("nav").classList.toggle("open");
-    el("navToggle").setAttribute("aria-expanded", open ? "true" : "false");
-    el("navToggle").textContent = open ? "✕" : "☰";
-  });
-
-  window.addEventListener("resize", function(){ refreshAOS(); });
-
-  fill(); apply(); initAOS();
+window.SW_PAGE={go:swGo,embed:SW_EMBED};
 })();
 </script>
 </body>
