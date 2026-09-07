@@ -27,8 +27,16 @@
 
 <link rel="stylesheet" href="style.css">
 <style>
+/* ══════════════════════════════════════════════════════════════════════════
+   index.html · SHELL · v5.2
+   v5.2 · o chrome duplicado da guia passa a ser REMOVIDO do DOM, não oculto
+          (.nav{display:flex} vencia [hidden]{display:none} → navbar dupla)
+   ══════════════════════════════════════════════════════════════════════════ */
 html,body{height:100%}
 body{overflow:hidden}
+
+/* garante que [hidden] realmente esconda, mesmo em componentes com display */
+[hidden]{display:none!important}
 
 html.dens-compact{--gap:10px;--sp-4:12px;--sp-5:14px;--sp-6:18px}
 
@@ -90,7 +98,7 @@ html.hc #shellLoad{background:#ff0}
   <div class="brand">
     <div class="brand-mark" aria-hidden="true">SW</div>
     <h1>SOUZA WORKSPACE</h1>
-    <span>Ambiente técnico · v3.1</span>
+    <span>Ambiente técnico · v3.2</span>
   </div>
 
   <nav class="nav-group" aria-labelledby="ng-principal">
@@ -182,6 +190,9 @@ var swNav=(function(){
   }
   if(btn&&nav)btn.addEventListener('click',function(){set(!nav.classList.contains('open'));});
   if(scrim)scrim.addEventListener('click',function(){set(false);});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&nav&&nav.classList.contains('open'))set(false);
+  });
   return {close:function(){set(false);},isOpen:function(){return nav&&nav.classList.contains('open');}};
 })();
 
@@ -208,6 +219,26 @@ function resolve(c){
           font:parseFloat(c.font)||13.5};
 }
 
+/* ═══ 2b · v5.2 · CHROME DA GUIA SAI DO DOM ═══
+   Antes: n.hidden=true. Mas style.css define .nav{display:flex}, que vence
+   o [hidden]{display:none} da folha do navegador → a navbar da guia
+   continuava pintada e apareciam DUAS barras (visível ao repintar o tema).
+   Agora os nós são removidos: não há repaint que os traga de volta.        */
+function stripGuiaChrome(d){
+  if(!d)return;
+  try{
+    d.documentElement.classList.add('embed');
+    ['nav','navToggle','navScrim'].forEach(function(id){
+      var n=d.getElementById(id);
+      if(n&&n.parentNode)n.parentNode.removeChild(n);
+    });
+    var sk=d.querySelector('.skip');
+    if(sk&&sk.parentNode)sk.parentNode.removeChild(sk);
+    var m=d.querySelector('main');
+    if(m){m.style.paddingLeft='var(--gut)';m.style.marginLeft='0';m.style.maxWidth='none';}
+  }catch(e){log('stripGuiaChrome:',e.message);}
+}
+
 /* aplica em QUALQUER documento (shell ou iframe) */
 function paintDoc(d,st){
   if(!d||!d.documentElement)return;
@@ -232,12 +263,17 @@ function paintShell(st){
   if(t)t.textContent=st.hc?'Alto contraste':(st.light?'Claro':'Escuro');
   var f=document.getElementById('navFont');
   if(f)f.textContent=String(st.font).replace('.',',')+' px';
-  /* propaga para a guia aberta, se acessível */
-  try{if(frame.contentDocument)paintDoc(frame.contentDocument,st);}catch(e){}
+  /* propaga para a guia aberta e reafirma a remoção do chrome duplicado */
+  try{
+    if(frame.contentDocument){
+      paintDoc(frame.contentDocument,st);
+      stripGuiaChrome(frame.contentDocument);
+    }
+  }catch(e){}
 }
 paintShell();
 
-/* config.html avisa em tempo real */
+/* config.html / guias avisam em tempo real */
 window.addEventListener('message',function(ev){
   var same=false;
   try{same=ev.source===frame.contentWindow||ev.source===window;}catch(e){}
@@ -289,6 +325,15 @@ function falha(file,motivo){
   errBox.classList.add('on');
   log('falha em',file,'·',motivo);
 }
+
+/* v5.2 · embed=1 na query: sinal explícito para a guia se reconhecer
+   embutida mesmo se a checagem de window.parent falhar. */
+function comEmbed(query){
+  var q=(query||'').replace(/^\?/,'');
+  if(!/(^|&)embed=1(&|$)/.test(q)) q = q ? q+'&embed=1' : 'embed=1';
+  return q;
+}
+
 function go(file,push,query){
   file=normaliza(file);
   if(file===atual&&carregou&&!query)return;
@@ -300,7 +345,7 @@ function go(file,push,query){
   var nome=GUIAS[file];
   document.title=nome+' · Souza Workspace';
   frame.title=nome;
-  frame.src=file+(query?('?'+query):'');
+  frame.src=file+'?'+comEmbed(query);
   markActive(file);
 
   clearTimeout(loadTimer);
@@ -331,10 +376,13 @@ frame.addEventListener('load',function(){
   if(!d)return log('contentDocument vazio — sirva por http://, não file://');
 
   try{
-    /* 1 · preferências aplicadas ANTES de tudo, evita flash na guia */
+    /* 1 · chrome duplicado sai do DOM ANTES de qualquer pintura */
+    stripGuiaChrome(d);
+
+    /* 2 · preferências aplicadas em seguida, evita flash na guia */
     paintDoc(d,resolve());
 
-    /* 2 · links internos passam pelo roteador */
+    /* 3 · links internos passam pelo roteador */
     var as=d.querySelectorAll('a[href]');
     for(var i=0;i<as.length;i++){
       var raw=as[i].getAttribute('href')||'';
@@ -350,24 +398,16 @@ frame.addEventListener('load',function(){
       })(as[i],alvo,raw);
     }
 
-    /* 3 · chrome duplicado da guia sai de cena */
-    ['nav','navToggle','navScrim'].forEach(function(id){
-      var n=d.getElementById(id);
-      if(n){n.hidden=true;n.setAttribute('aria-hidden','true');}
-    });
-    var sk=d.querySelector('.skip');
-    if(sk)sk.hidden=true;
-
-    /* 4 · a guia não reserva espaço para a navbar */
-    var m=d.querySelector('main');
-    if(m){m.style.paddingLeft='var(--gut)';m.style.marginLeft='0';}
-
-    /* 5 · teclado e menu funcionam de dentro do iframe */
+    /* 4 · teclado e menu funcionam de dentro do iframe */
     d.addEventListener('keydown',relayKeys);
     d.addEventListener('click',function(){if(swNav.isOpen())swNav.close();});
 
-    /* 6 · hash interno da guia não polui o histórico do shell */
+    /* 5 · a guia recebe o foco */
     if(frame.contentWindow&&frame.contentWindow.focus)frame.contentWindow.focus();
+
+    /* 6 · rede de segurança: se a guia repintar o próprio tema e
+       reinserir algo, o chrome é removido de novo no próximo tick */
+    setTimeout(function(){ try{ stripGuiaChrome(frame.contentDocument); }catch(e){} },80);
   }catch(e){log('pós-processamento parcial:',e.message);}
 });
 
@@ -424,6 +464,7 @@ window.SW={
   go:go,
   theme:resolve,
   repaint:paintShell,
+  strip:function(){try{stripGuiaChrome(frame.contentDocument);}catch(e){}},
   atual:function(){return atual;},
   guias:GUIAS,
   novoBug:function(){go('bugs.html',true,'novo=1');}

@@ -9,19 +9,23 @@
 <script>
 (function(){try{
   var r=document.documentElement;
-  /* embed: dentro do iframe do index.html → a navbar do shell manda */
+
+  /* embed: dentro do iframe do index.html → a navbar do shell manda.
+     v5.2: três sinais independentes. Qualquer um positivo = embutido.   */
   var embed=false;
-  try{ embed = window.parent && window.parent !== window; }catch(e){ embed = true; }
-  if(embed) r.classList.add('embed');
+  try{ embed = (window.parent && window.parent !== window); }catch(e){ embed = true; }
+  try{ if(!embed && window.parent && window.parent.SW) embed = true; }catch(e){}
+  try{ if(/[?&]embed=1/.test(location.search)) embed = true; }catch(e){}
+  if(embed) r.className += ' embed';
 
   var c={};
   try{c=JSON.parse(localStorage.getItem('sw.config.v1')||'{}')||{}}catch(e){}
   var light=c.followOS?!window.matchMedia('(prefers-color-scheme: dark)').matches
                       :c.theme==='light';
-  if(c.hc)       r.classList.add('hc','pre-hc');
-  else if(light) r.classList.add('light','pre-light');
-  if(c.underline) r.classList.add('ul-links');
-  if(c.dens==='compacta') r.classList.add('dens-compact');
+  if(c.hc)       r.className+=' hc pre-hc';
+  else if(light) r.className+=' light pre-light';
+  if(c.underline) r.className+=' ul-links';
+  if(c.dens==='compacta') r.className+=' dens-compact';
   if(c.font)      r.style.fontSize=c.font+'px';
   r.style.colorScheme=(light&&!c.hc)?'light':'dark';
 }catch(e){}})();
@@ -33,10 +37,18 @@
 
 <style>
 /* ══════════════════════════════════════════════════════════════════════════
-   inicio.html · CAMADA DE ORQUESTRAÇÃO · v5.1
+   inicio.html · CAMADA DE ORQUESTRAÇÃO · v5.2
+   v5.2 · correção da navbar duplicada: [hidden] passa a valer sobre .nav
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── 0 · MODO EMBUTIDO: uma única navbar, a do shell ───────────────────── */
+
+/* CAUSA RAIZ da barra dupla: .nav{display:flex} do style.css vence o
+   [hidden]{display:none} da folha do navegador. O shell esconde a navbar da
+   guia com n.hidden=true → não surtia efeito. Esta regra restaura o contrato. */
+.nav[hidden],.nav-toggle[hidden],.nav-scrim[hidden],
+.skip[hidden],[hidden]{display:none!important}
+
 html.embed .nav,
 html.embed .nav-toggle,
 html.embed .nav-scrim,
@@ -50,7 +62,6 @@ html.embed .card-shortcuts{display:none}   /* atalhos vivem no shell */
 .band > .section-head{margin:0}
 .band > .card,.band > .surface{margin-bottom:0}
 
-/* densidade compacta herdada da config */
 html.dens-compact{--gap:10px;--sp-4:12px;--sp-5:14px;--sp-6:18px}
 
 /* ── 2 · CABEÇALHO DE SEÇÃO ───────────────────────────────────────────── */
@@ -90,6 +101,8 @@ html.hc .hero.split-hero .hero-side{border-left-color:#fff}
 .mod-bar .search label.vh{position:absolute;width:1px;height:1px;overflow:hidden;
   clip-path:inset(50%);white-space:nowrap;margin:0}
 .mod-bar .cluster{gap:var(--sp-3)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+  white-space:nowrap;margin:0}
 
 /* ── 5 · GRADE DE MÓDULOS ─────────────────────────────────────────────── */
 #gridMod{grid-template-columns:repeat(auto-fill,minmax(min(100%,286px),1fr))}
@@ -128,7 +141,7 @@ html.hc .mod-count > .counter b{color:#ff0}
   background:var(--surf-1);border:1px solid var(--line-2);
   border-radius:var(--r-md);box-shadow:var(--e-4),var(--hairline)}
 html.hc .mod-pop{background:#000;border:2px solid #fff}
-.mod-count.open .mod-pop{display:block;animation:popIn 180ms var(--ease,cubic-bezier(.22,.61,.36,1)) both}
+.mod-count.open .mod-pop{display:block;animation:popIn 180ms var(--t-base,cubic-bezier(.22,.61,.36,1)) both}
 @keyframes popIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.mod-count.open .mod-pop{animation:none}}
 
@@ -168,8 +181,8 @@ html.hc .mod-pop a.pop-item .g-ico{background:#000;color:#ff0;border-color:#fff;
 .mod-pop a.pop-item .g-tt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .mod-pop a.pop-item .g-tt b{font-size:var(--fs-md);font-weight:600;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mod-pop a.pop-item .g-tt small{font-family:var(--mono);font-size:9.5px;letter-spacing:.6px;
-  text-transform:uppercase;color:var(--ink-4);
+.mod-pop a.pop-item .g-tt small{font-family:var(--mono);font-size:var(--fs-micro);
+  letter-spacing:.6px;text-transform:uppercase;color:var(--ink-4);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mod-pop .pop-empty{padding:var(--sp-6) var(--sp-4);text-align:center;
   font-family:var(--mono);font-size:var(--fs-micro);letter-spacing:var(--tr-wide);
@@ -196,8 +209,8 @@ html.hc .mod-pop a.pop-item .g-ico{background:#000;color:#ff0;border-color:#fff;
 
 /* ── 9 · ANIMAÇÃO DE ENTRADA LOCAL ─────────── */
 body.aos-ready [data-aos]{opacity:0;transition:
-  opacity 620ms var(--ease,cubic-bezier(.22,.61,.36,1)) var(--aos-delay,0ms),
-  transform 620ms var(--ease,cubic-bezier(.22,.61,.36,1)) var(--aos-delay,0ms)}
+  opacity 620ms var(--t-base,cubic-bezier(.22,.61,.36,1)) var(--aos-delay,0ms),
+  transform 620ms var(--t-base,cubic-bezier(.22,.61,.36,1)) var(--aos-delay,0ms)}
 body.aos-ready [data-aos="fade-up"],
 body.aos-ready [data-aos="reveal-up"]{transform:translateY(18px)}
 body.aos-ready [data-aos="fade-right"],
@@ -215,7 +228,7 @@ body.aos-ready [data-aos].aos-in{opacity:1;transform:none}
 
 <a href="#conteudo" class="skip">Ir para o conteúdo</a>
 
-<button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+<button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">☰</button>
 <div class="nav-scrim" id="navScrim" hidden></div>
 
 <!-- ══════════════════ NAVBAR VERTICAL FIXA · só fora do shell ══════════════════ -->
@@ -226,29 +239,29 @@ body.aos-ready [data-aos].aos-in{opacity:1;transform:none}
     <span>Ambiente técnico · v3.2</span>
   </div>
 
-  <div class="nav-group" data-aos="fade-right" data-aos-delay="60" data-aos-stagger="fast">
-    <p class="nav-group-label">Principal</p>
+  <nav class="nav-group" aria-labelledby="ng-principal" data-aos="fade-right" data-aos-delay="60" data-aos-stagger="fast">
+    <p class="nav-group-label" id="ng-principal">Principal</p>
     <ul>
       <li><a href="inicio.html" data-nav="inicio"><span class="ico" aria-hidden="true">◆</span> Página inicial</a></li>
       <li><a href="simbologias.html" data-nav="simbologias"><span class="ico" aria-hidden="true">Σ</span> Simbologias</a></li>
     </ul>
-  </div>
+  </nav>
 
-  <div class="nav-group" data-aos="fade-right" data-aos-delay="120" data-aos-stagger="fast">
-    <p class="nav-group-label">Ferramentas</p>
+  <nav class="nav-group" aria-labelledby="ng-ferr" data-aos="fade-right" data-aos-delay="120" data-aos-stagger="fast">
+    <p class="nav-group-label" id="ng-ferr">Ferramentas</p>
     <ul>
       <li><a href="extrator.html" data-nav="extrator"><span class="ico" aria-hidden="true">▣</span> Extrator de imagens</a></li>
       <li><a href="prompts.html" data-nav="prompts"><span class="ico" aria-hidden="true">❯</span> Prompt's</a></li>
     </ul>
-  </div>
+  </nav>
 
-  <div class="nav-group" data-aos="fade-right" data-aos-delay="180" data-aos-stagger="fast">
-    <p class="nav-group-label">Sistema</p>
+  <nav class="nav-group" aria-labelledby="ng-sis" data-aos="fade-right" data-aos-delay="180" data-aos-stagger="fast">
+    <p class="nav-group-label" id="ng-sis">Sistema</p>
     <ul>
       <li><a href="bugs.html" data-nav="bugs"><span class="ico" aria-hidden="true">⚑</span> Relatório de BUG</a></li>
       <li><a href="config.html" data-nav="config"><span class="ico" aria-hidden="true">⚙</span> Configurações</a></li>
     </ul>
-  </div>
+  </nav>
 
   <div class="nav-foot" data-aos="fade-up" data-aos-delay="240">
     <div class="row-mini">
@@ -386,7 +399,7 @@ body.aos-ready [data-aos].aos-in{opacity:1;transform:none}
       <article class="feat soon alt" data-state="soon" data-key="4" data-href="prompts.html"
                data-icon="❯" data-aos="fade-up">
         <div class="ico" aria-hidden="true">❯</div>
-        <h3 data-title>Prompt's <span class="tag novo plain">em análise</span></h3>
+        <h3 data-title>Prompt's <span class="tag plain">em análise</span></h3>
         <p data-desc>Biblioteca de prompts técnicos reutilizáveis. Módulo em estudo de viabilidade — sem previsão de liberação.</p>
         <div class="cluster"><span class="tag warn">Estudo</span></div>
         <a class="feat-link" href="prompts.html">Ver status</a>
@@ -510,21 +523,30 @@ body.aos-ready [data-aos].aos-in{opacity:1;transform:none}
 'use strict';
 
 /* ═════════ 0 · CONTEXTO · dentro do shell? ═════════ */
+function $(id){ return document.getElementById(id); }
+
 var SW_EMBED = document.documentElement.classList.contains('embed');
 
-/* remove de fato o chrome duplicado, não só esconde:
-   evita foco-fantasma, leitores de tela e listeners órfãos            */
-if(SW_EMBED){
+/* v5.2 · REMOÇÃO IDEMPOTENTE DO CHROME DUPLICADO
+   Causa da "navbar dupla": o shell escondia com hidden=true, mas
+   .nav{display:flex} sobrepunha [hidden]{display:none}. Aqui os nós são
+   REMOVIDOS do DOM — não há como reaparecer em repaint de tema. */
+function swStripChrome(){
+  if(!SW_EMBED) return;
+  document.documentElement.classList.add('embed');
   ['nav','navToggle','navScrim'].forEach(function(id){
-    var n=document.getElementById(id); if(n)n.remove();
+    var n=$(id); if(n && n.parentNode) n.parentNode.removeChild(n);
   });
-  var sk=document.querySelector('.skip'); if(sk)sk.remove();
+  var sk=document.querySelector('.skip');
+  if(sk && sk.parentNode) sk.parentNode.removeChild(sk);
 }
-function $(id){ return document.getElementById(id); }
+swStripChrome();
 
 /* navega respeitando o shell (roteador do index.html) */
 function swGo(file){
-  if(SW_EMBED && window.parent.SW && window.parent.SW.go){ window.parent.SW.go(file); return; }
+  try{
+    if(SW_EMBED && window.parent.SW && window.parent.SW.go){ window.parent.SW.go(file); return; }
+  }catch(e){}
   location.href=file;
 }
 
@@ -609,6 +631,10 @@ function swApply(anim){
   if(c.font)r.style.fontSize=c.font+'px';
 
   r.classList.remove('pre-light','pre-hc');
+
+  /* v5.2 · o shell pode ter reinserido/reexibido chrome durante o repaint.
+     Reafirma o contrato a cada aplicação de tema. */
+  swStripChrome();
   swSyncLabel();
 }
 function swLight(on){ swWrite({theme:on?'light':'dark',hc:false,followOS:false}); swApply(true); }
@@ -643,7 +669,6 @@ function toast(msg,tipo){
 
 /* ═════════ 3 · NAVBAR PRÓPRIA · só fora do shell ═════════ */
 if(!SW_EMBED){
-  /* item ativo */
   var file=(location.pathname.split('/').pop()||'inicio.html').toLowerCase();
   if(file===''||file==='index.html')file='inicio.html';
   document.querySelectorAll('#nav a[href]').forEach(function(a){
@@ -653,7 +678,6 @@ if(!SW_EMBED){
     }
   });
 
-  /* toggle mobile */
   (function(){
     var btn=$('navToggle'),nav=$('nav'),scrim=$('navScrim');
     if(!btn||!nav)return;
@@ -666,7 +690,7 @@ if(!SW_EMBED){
     btn.addEventListener('click',function(){ set(!nav.classList.contains('open')); });
     if(scrim)scrim.addEventListener('click',function(){ set(false); });
     nav.addEventListener('click',function(e){
-      if(e.target.closest('a')&&window.innerWidth<=860)set(false);
+      if(e.target.closest('a')&&window.innerWidth<=1024)set(false);
     });
     document.addEventListener('keydown',function(e){
       if(e.key==='Escape'&&nav.classList.contains('open'))set(false);
@@ -837,7 +861,7 @@ function renderPop(visiveis,total,q){
   list.innerHTML=visiveis.map(function(c){
     var nome=(c.querySelector('[data-title]').textContent||'').trim();
     var estado=c.dataset.state==='ready'?'Ativo':'Em análise';
-    var tagEl=c.querySelector('.tag:not(.novo)');
+    var tagEl=c.querySelector('.cluster .tag');
     if(tagEl)estado=tagEl.textContent.trim();
     return '<a class="pop-item" role="menuitem" href="'+esc(c.dataset.href)+'" '+
              'data-goto="'+esc(c.dataset.key)+'">'+
@@ -852,6 +876,10 @@ function renderPop(visiveis,total,q){
     function off(){ if(card)card.classList.remove('pulse'); }
     a.addEventListener('mouseenter',on); a.addEventListener('mouseleave',off);
     a.addEventListener('focus',on);      a.addEventListener('blur',off);
+    a.addEventListener('click',function(ev){
+      if(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.button!==0)return;
+      ev.preventDefault(); popOpen(false); swGo(a.getAttribute('href'));
+    });
   });
 }
 
